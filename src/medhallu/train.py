@@ -138,7 +138,10 @@ def resolve_device(name: str) -> torch.device:
 
 def autocast_for(device: torch.device, precision: str):
     if precision == "auto":
-        precision = "bf16" if device.type == "cuda" and torch.cuda.is_bf16_supported() else "fp32"
+        if device.type != "cuda":
+            precision = "fp32"
+        else:  # bf16 on Ampere+ (A100, L4); fp16 with loss scaling on older GPUs (T4)
+            precision = "bf16" if torch.cuda.get_device_capability(device)[0] >= 8 else "fp16"
     if precision == "fp32":
         return nullcontext, None
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16}[precision]

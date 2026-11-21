@@ -104,7 +104,18 @@ Consequences for the study:
 - The `answer_only` and test-time `shuffled_evidence` runs are essential for
   showing whether a model checks the evidence or only recognizes style.
 
-## Running
+## Running on Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nprakash1/medhallu-contrastive/blob/main/notebooks/colab_runner.ipynb)
+
+[`notebooks/colab_runner.ipynb`](notebooks/colab_runner.ipynb) clones this repo,
+installs dependencies, saves results to Google Drive, and has form cells for a
+quick check, baselines, single runs, the resumable sweep, summary tables, and
+error analysis. Because the repo is private, add a read-only GitHub token as a
+Colab secret named `GITHUB_TOKEN`; opening the notebook from the badge also
+requires authorizing Colab's GitHub access.
+
+## Running locally
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -129,7 +140,7 @@ evidence/style ablation runs.
 
 **Training defaults:** 3 epochs; 8 question pairs per step (16 answers) × 2
 gradient-accumulation steps; AdamW with lr 2e-5 and weight decay 0.01; 10%
-linear warmup; gradient clipping at 1.0; bf16 on CUDA. The model is evaluated
+linear warmup; gradient clipping at 1.0; bf16 on GPUs that support it (A100, L4), fp16 otherwise (T4). The model is evaluated
 on dev every epoch, early stopping uses dev AUROC (`--select-metric`) with
 patience 2, and the best checkpoint is restored before testing.
 `--limit-train/--limit-eval` give quick development runs.
