@@ -96,6 +96,7 @@ def evaluate_predictions(df: pd.DataFrame, threshold: float) -> dict:
     matched = df[df["record_id"].isin(length_matched_ids(df))]
     report["length_matched"] = block(matched, threshold) if matched["record_id"].nunique() > 1 else None
     hard = report["by_difficulty"].get("hard", {})
+    matched_block = report["length_matched"] or {}
     report["headline"] = {
         "macro_f1": report["overall"]["macro_f1"],
         "hallucination_f1": report["overall"]["hallucination_f1"],
@@ -106,6 +107,9 @@ def evaluate_predictions(df: pd.DataFrame, threshold: float) -> dict:
         "hard_macro_f1": hard.get("macro_f1", float("nan")),
         "hard_auroc": hard.get("auroc", float("nan")),
         "hard_pairwise_accuracy": hard.get("pairwise_accuracy", float("nan")),
+        "length_matched_macro_f1": matched_block.get("macro_f1", float("nan")),
+        "length_matched_auroc": matched_block.get("auroc", float("nan")),
+        "length_matched_pairwise_accuracy": matched_block.get("pairwise_accuracy", float("nan")),
     }
     return report
 

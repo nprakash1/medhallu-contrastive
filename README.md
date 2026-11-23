@@ -58,7 +58,9 @@ unchanged to test.
   comparison: `hard_hallucination_f1`, `hard_macro_f1`.
 - **Length-matched subset**: questions whose two answers differ by ≤ 5 words.
 - Paired bootstrap (1,000 resamples of test questions, averaged over seeds)
-  comparing the dev-selected contrastive λ with λ = 0.
+  comparing the dev-selected contrastive λ with λ = 0. Because overall scores
+  are near ceiling, the comparison leads with the length-matched subset and
+  the drop in AUROC / pairwise accuracy when evidence is shuffled.
 
 ## Baselines and ablations
 
@@ -111,7 +113,7 @@ Consequences for the study:
 [`notebooks/colab_runner.ipynb`](notebooks/colab_runner.ipynb) clones this repo,
 installs dependencies, saves results to Google Drive, and has form cells for a
 quick check, baselines, single runs, the resumable sweep, summary tables, and
-error analysis. Because the repo is private, add a read-only GitHub token as a
+error analysis. Its `core` preset runs the 9 most important experiments in one go. Because the repo is private, add a read-only GitHub token as a
 Colab secret named `GITHUB_TOKEN`; opening the notebook from the badge also
 requires authorizing Colab's GitHub access.
 
@@ -141,7 +143,8 @@ evidence/style ablation runs.
 **Training defaults:** 3 epochs; 8 question pairs per step (16 answers) × 2
 gradient-accumulation steps; AdamW with lr 2e-5 and weight decay 0.01; 10%
 linear warmup; gradient clipping at 1.0; bf16 on GPUs that support it (A100, L4), fp16 otherwise (T4). The model is evaluated
-on dev every epoch, early stopping uses dev AUROC (`--select-metric`) with
+on dev every epoch, early stopping uses dev AUROC by default (`--select-metric`, which also
+accepts `macro_f1`, `length_matched_macro_f1`, `length_matched_auroc`) with
 patience 2, and the best checkpoint is restored before testing.
 `--limit-train/--limit-eval` give quick development runs.
 

@@ -32,6 +32,7 @@ MODEL_ALIASES = {
     "pubmedbert": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
     "bert-base": "google-bert/bert-base-uncased",
 }
+SELECT_METRICS = ("auroc", "macro_f1", "length_matched_macro_f1", "length_matched_auroc")
 
 
 @dataclass
@@ -149,13 +150,20 @@ def autocast_for(device: torch.device, precision: str):
     return (lambda: torch.autocast(device_type=device.type, dtype=dtype)), scaler
 
 
+def to_model_inputs(model, inputs: dict, device) -> dict:
+    """Move a batch to the device; drop segment ids for models without them (RoBERTa, ModernBERT)."""
+    if getattr(model.config, "type_vocab_size", 0) < 2:
+        inputs = {k: v for k, v in inputs.items() if k != "token_type_ids"}
+    return {k: v.to(device) for k, v in inputs.items()}
+
+
 @torch.no_grad()
 def score_pairs(model, loader, device, autocast) -> tuple[np.ndarray, np.ndarray]:
     model.eval()
     pos_scores, neg_scores = [], []
     for inputs, n_pairs in loader:
         with autocast():
-            scores = model(**{k: v.to(device) for k, v in inputs.items()}).logits.squeeze(-1).float().cpu()
+            scores = model(**to_model_inputs(model, inputs, device)).logits.squeeze(-1).float().cpu()
         pos_scores.append(scores[:n_pairs])
         neg_scores.append(scores[n_pairs:])
     return torch.cat(pos_scores).numpy(), torch.cat(neg_scores).numpy()
@@ -174,8 +182,8 @@ def evaluate_split(model, records, encoder, mode, cfg, device, autocast, collate
 def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
     if cfg.input_mode not in INPUT_MODES:
         raise ValueError(f"input_mode must be one of {INPUT_MODES}")
-    if cfg.select_metric not in {"auroc", "macro_f1"}:
-        raise ValueError("select_metric must be auroc or macro_f1")
+    if cfg.select_metric not in SELECT_METRICS:
+        raise ValueError(f"select_metric must be one of {SELECT_METRICS}")
     set_seed(cfg.seed)
     out_dir = Path(cfg.output_dir) / cfg.resolved_run_name()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -227,7 +235,7 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
     def dev_eval(epoch: int) -> None:
         nonlocal evals_without_improvement, stop
         _, report = evaluate_split(model, dev_records, encoder, cfg.input_mode, cfg, device, autocast, collate)
-        metric = report["overall"][cfg.select_metric]
+        metric = report["headline"][cfg.select_metric]
         entry = {"type": "dev", "epoch": epoch, "step": global_step, "elapsed_s": round(time.time() - start, 1), **report["headline"]}
         with history_path.open("a") as f:
             f.write(json.dumps(entry) + "\n")
@@ -245,7 +253,7 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
         running = {"loss": 0.0, "bce": 0.0, "rank": 0.0, "n": 0}
         for i, (inputs, n_pairs) in enumerate(train_loader):
             with autocast():
-                scores = model(**{k: v.to(device) for k, v in inputs.items()}).logits.squeeze(-1)
+                scores = model(**to_model_inputs(model, inputs, device)).logits.squeeze(-1)
             loss, parts = combined_loss(scores.float(), n_pairs, cfg.lambda_rank)
             loss = loss / cfg.grad_accum
             if scaler:
@@ -342,7 +350,7 @@ def parse_args(argv=None) -> TrainConfig:
     p.add_argument("--max-answer-tokens", type=int, default=defaults.max_answer_tokens)
     p.add_argument("--eval-every", type=int, default=defaults.eval_every, help="optimizer steps; 0 = once per epoch")
     p.add_argument("--patience", type=int, default=defaults.patience)
-    p.add_argument("--select-metric", choices=["auroc", "macro_f1"], default=defaults.select_metric)
+    p.add_argument("--select-metric", choices=SELECT_METRICS, default=defaults.select_metric)
     p.add_argument("--eval-input-modes", nargs="*", default=defaults.eval_input_modes, choices=[m for m in INPUT_MODES if m != "full"])
     p.add_argument("--limit-train", type=int, default=None)
     p.add_argument("--limit-eval", type=int, default=None)

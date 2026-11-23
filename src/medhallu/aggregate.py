@@ -19,8 +19,15 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
+from .metrics import LENGTH_MATCH_WORDS
+
 HEADLINE = ["macro_f1", "hallucination_f1", "auroc", "pairwise_accuracy", "ece", "hard_hallucination_f1", "hard_macro_f1", "hard_pairwise_accuracy"]
-BOOTSTRAP_METRICS = ["macro_f1", "hallucination_f1", "auroc", "pairwise_accuracy", "hard_hallucination_f1", "hard_macro_f1"]
+BOOTSTRAP_METRICS = [
+    "length_matched_macro_f1", "length_matched_auroc", "length_matched_pairwise_accuracy",
+    "macro_f1", "hallucination_f1", "auroc", "pairwise_accuracy", "hard_hallucination_f1", "hard_macro_f1",
+]
+# Evidence reliance: how much worse the model gets when each question gets another question's evidence.
+SHUFFLE_METRICS = ["shuffled_evidence_auroc_drop", "shuffled_evidence_pairwise_drop"]
 
 
 def load_runs(results_dir: Path) -> pd.DataFrame:
@@ -40,7 +47,8 @@ def load_runs(results_dir: Path) -> pd.DataFrame:
         }
         row.update({f"test_{k}": m["test"]["headline"][k] for k in HEADLINE})
         lm = m["test"].get("length_matched")
-        row["test_length_matched_macro_f1"] = lm["macro_f1"] if lm else np.nan
+        for k in ("macro_f1", "auroc", "pairwise_accuracy"):
+            row[f"test_length_matched_{k}"] = lm[k] if lm else np.nan
         for mode, report in m.get("test_evidence_ablations", {}).items():
             row[f"test_{mode}_macro_f1"] = report["headline"]["macro_f1"]
             row[f"test_{mode}_auroc"] = report["headline"]["auroc"]
@@ -60,11 +68,13 @@ def summarize(runs: pd.DataFrame) -> pd.DataFrame:
     return summary
 
 
-def _run_arrays(run_dir: str, threshold: float) -> dict:
-    df = pd.read_csv(Path(run_dir) / "predictions_test.csv")
-    wide = df.pivot_table(index="record_id", columns="answer_type", values=["score", "p_hallucinated"], aggfunc="first")
+def _arrays_from_csv(path: Path, threshold: float) -> dict:
+    df = pd.read_csv(path)
+    wide = df.pivot_table(
+        index="record_id", columns="answer_type", values=["score", "p_hallucinated", "answer_words"], aggfunc="first"
+    ).sort_index()
     difficulty = df.drop_duplicates("record_id").set_index("record_id")["difficulty"]
-    wide = wide.sort_index()
+    words_gap = (wide[("answer_words", "correct")] - wide[("answer_words", "hallucinated")]).abs()
     return {
         "ids": wide.index.to_numpy(),
         "s_pos": wide[("score", "correct")].to_numpy(),
@@ -72,8 +82,31 @@ def _run_arrays(run_dir: str, threshold: float) -> dict:
         "p_pos": wide[("p_hallucinated", "correct")].to_numpy(),
         "p_neg": wide[("p_hallucinated", "hallucinated")].to_numpy(),
         "hard": (difficulty.loc[wide.index] == "hard").to_numpy(),
+        "lm": (words_gap <= LENGTH_MATCH_WORDS).to_numpy(),
         "t": threshold,
     }
+
+
+def _run_arrays(run_dir: str, threshold: float) -> dict:
+    arrays = _arrays_from_csv(Path(run_dir) / "predictions_test.csv", threshold)
+    shuffled = Path(run_dir) / "predictions_test_shuffled_evidence.csv"
+    if shuffled.exists():
+        arrays["shuffled"] = _arrays_from_csv(shuffled, threshold)
+    return arrays
+
+
+def _auroc(a: dict, idx: np.ndarray) -> float:
+    if len(idx) == 0:
+        return float("nan")
+    y = np.r_[np.zeros(len(idx)), np.ones(len(idx))]
+    return float(roc_auc_score(y, np.r_[a["p_pos"][idx], a["p_neg"][idx]]))
+
+
+def _pairwise(a: dict, idx: np.ndarray) -> float:
+    if len(idx) == 0:
+        return float("nan")
+    diff = a["s_pos"][idx] - a["s_neg"][idx]
+    return float(((diff > 0) + 0.5 * (diff == 0)).mean())
 
 
 def _metrics_on(a: dict, idx: np.ndarray) -> dict[str, float]:
@@ -89,16 +122,22 @@ def _metrics_on(a: dict, idx: np.ndarray) -> dict[str, float]:
     hall_f1, macro = f1s(idx)
     hard_idx = idx[a["hard"][idx]]
     hard_hall, hard_macro = f1s(hard_idx) if len(hard_idx) else (np.nan, np.nan)
-    diff = a["s_pos"][idx] - a["s_neg"][idx]
-    y = np.r_[np.zeros(len(idx)), np.ones(len(idx))]
-    return {
+    lm_idx = idx[a["lm"][idx]]
+    out = {
+        "length_matched_macro_f1": f1s(lm_idx)[1] if len(lm_idx) else np.nan,
+        "length_matched_auroc": _auroc(a, lm_idx),
+        "length_matched_pairwise_accuracy": _pairwise(a, lm_idx),
         "macro_f1": macro,
         "hallucination_f1": hall_f1,
-        "auroc": roc_auc_score(y, np.r_[a["p_pos"][idx], a["p_neg"][idx]]),
-        "pairwise_accuracy": float(((diff > 0) + 0.5 * (diff == 0)).mean()),
+        "auroc": _auroc(a, idx),
+        "pairwise_accuracy": _pairwise(a, idx),
         "hard_hallucination_f1": hard_hall,
         "hard_macro_f1": hard_macro,
     }
+    if "shuffled" in a:
+        out["shuffled_evidence_auroc_drop"] = out["auroc"] - _auroc(a["shuffled"], idx)
+        out["shuffled_evidence_pairwise_drop"] = out["pairwise_accuracy"] - _pairwise(a["shuffled"], idx)
+    return out
 
 
 def paired_bootstrap(runs_a: list[dict], runs_b: list[dict], n_boot: int = 1000, seed: int = 0) -> dict:
@@ -107,22 +146,26 @@ def paired_bootstrap(runs_a: list[dict], runs_b: list[dict], n_boot: int = 1000,
     for r in runs_a + runs_b:
         if not np.array_equal(r["ids"], ids):
             raise ValueError("Runs were evaluated on different test records.")
+    for r in runs_a + runs_b:
+        if "shuffled" in r and not np.array_equal(r["shuffled"]["ids"], ids):
+            raise ValueError("Shuffled-evidence predictions cover different test records.")
+    metrics = BOOTSTRAP_METRICS + (SHUFFLE_METRICS if all("shuffled" in r for r in runs_a + runs_b) else [])
     rng = np.random.default_rng(seed)
     full = np.arange(len(ids))
 
     def mean_metrics(runs, idx):
         per = [_metrics_on(r, idx) for r in runs]
-        return {k: float(np.mean([p[k] for p in per])) for k in BOOTSTRAP_METRICS}
+        return {k: float(np.mean([p[k] for p in per])) for k in metrics}
 
     point_a, point_b = mean_metrics(runs_a, full), mean_metrics(runs_b, full)
-    diffs = {k: [] for k in BOOTSTRAP_METRICS}
+    diffs = {k: [] for k in metrics}
     for _ in range(n_boot):
         idx = rng.integers(0, len(ids), len(ids))
         ma, mb = mean_metrics(runs_a, idx), mean_metrics(runs_b, idx)
-        for k in BOOTSTRAP_METRICS:
+        for k in metrics:
             diffs[k].append(ma[k] - mb[k])
     out = {}
-    for k in BOOTSTRAP_METRICS:
+    for k in metrics:
         d = np.array(diffs[k])
         out[k] = {
             "a": point_a[k],
@@ -169,7 +212,8 @@ def _fmt(mean, std) -> str:
 
 
 def write_markdown(summary: pd.DataFrame, comparisons: list[dict], path: Path) -> None:
-    cols = ["test_macro_f1", "test_hallucination_f1", "test_auroc", "test_pairwise_accuracy", "test_hard_hallucination_f1", "test_hard_macro_f1", "test_ece", "test_length_matched_macro_f1"]
+    cols = ["test_length_matched_macro_f1", "test_length_matched_auroc", "test_macro_f1", "test_hallucination_f1", "test_auroc",
+            "test_pairwise_accuracy", "test_hard_hallucination_f1", "test_ece"]
     lines = ["# Results (pqa_labeled test set; thresholds chosen on dev)", ""]
     header = ["model", "input", "λ", "seeds", "dev sel."] + [c.replace("test_", "") for c in cols]
     lines += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]

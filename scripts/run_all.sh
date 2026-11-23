@@ -44,7 +44,8 @@ fi
 # evidence is evaluated automatically for every full-evidence run.
 if has_stage ablations; then
     ABLATION_LAMBDAS=${ABLATION_LAMBDAS:-"0 0.5"}
-    for seed in $SEEDS; do for lam in $ABLATION_LAMBDAS; do for mode in no_evidence answer_only; do
+    ABLATION_MODES=${ABLATION_MODES:-"no_evidence answer_only"}
+    for seed in $SEEDS; do for lam in $ABLATION_LAMBDAS; do for mode in $ABLATION_MODES; do
         train pubmedbert "$lam" "$mode" "$seed"
     done; done; done
 fi
