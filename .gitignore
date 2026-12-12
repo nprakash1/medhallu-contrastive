@@ -6,3 +6,5 @@ results/
 smoke_results/
 *.egg-info/
 .DS_Store
+# Blind label check: never share the key with the labelers
+handcheck/answer_key_do_not_open.csv

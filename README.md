@@ -20,7 +20,78 @@ data, batches and schedule. Only the loss changes:
 (`microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext`) and
 **BERT-base** (`google-bert/bert-base-uncased`) as the general-domain comparison.
 
-## Data and splits
+**Two datasets.** On MedHallu, writing style alone nearly solves the task, so it
+cannot show whether ranking helps. The main experiment therefore uses
+[VitaminC](#vitaminc-the-main-experiment), where the claim alone and the passage
+alone are both at chance.
+
+## VitaminC: the main experiment
+
+[VitaminC](https://huggingface.co/datasets/tals/vitaminc) (Schuster et al.,
+2021) is built from Wikipedia edits. For an edit that changes a fact, annotators
+wrote two claims, giving a 2×2 block:
+
+| | passage before edit | passage after edit |
+|---|---|---|
+| claim 1 | supports | refutes |
+| claim 2 | refutes | supports |
+
+We keep only complete, human-written blocks. Each claim and each passage appears
+once with each label, so seeing only one of them gives no information. A pair is
+one claim with its supporting and refuting passages; "hallucinated" means refuted.
+
+- **Splits**: the official ones, by Wikipedia article: 70,388 train / 2,000 dev /
+  9,838 test pairs. Cases sharing a page, claim or passage with a held-out split
+  are dropped (159 train, 19 dev). 10,358 machine-edited test pairs are an extra
+  test set that is never trained on.
+- **Shortcut checks** (`medhallu.shortcuts`, trained on all training pairs):
+
+  | baseline | test AUROC | pairwise accuracy |
+  |---|---|---|
+  | claim only, passage only, passage length, claim + passage without interaction | 0.500 | 0.500 |
+  | word and number overlap | 0.598 | 0.670 |
+
+- **Truncation** at 256 tokens: 8 train, 2 dev and 2 test pairs.
+- **Limits**: general-domain Wikipedia text. The "health topic" slice is a
+  page-title match covering 33 test pages, almost all about COVID-19 by region.
+
+### Hypothesis and analysis plan
+
+Written 2026-12-11, before any test result.
+
+1. Ranking compares two passages for the *same* claim, so what they share cancels
+   out. It should help when BCE still misorders many pairs, so the gain over BCE
+   should be **largest with few training pairs and shrink as data grows**.
+2. If comparing like with like is the reason, **matched** ranking should beat
+   **mismatched** ranking (the same loss between different claims).
+3. On MedHallu, where BCE already orders 99% of pairs, ranking should not help.
+   This matches our milestone result.
+
+Primary metrics are test AUROC and macro-F1 (threshold from dev). Pairwise
+accuracy is secondary because the ranking loss trains on it directly. Each loss
+gets three tuning settings on dev with seeds that are not reused. Every size,
+loss and seed is reported, whichever way it comes out.
+
+### Running it
+
+Use [`notebooks/vitaminc_colab.ipynb`](notebooks/vitaminc_colab.ipynb), or:
+
+```bash
+python -m medhallu.shortcuts  --output-dir results/vitaminc    # shortcut and truncation checks
+python -m medhallu.experiment pilot --output-dir results/vitaminc   # dev only: is there room to improve?
+python -m medhallu.experiment tune  --output-dir results/vitaminc   # dev only: learning rate and λ
+python -m medhallu.experiment main  --output-dir results/vitaminc   # 5 sizes × 3 losses × 5 seeds
+python -m medhallu.experiment probes --output-dir results/vitaminc  # BERT on claim only / passage only
+python -m medhallu.report     --output-dir results/vitaminc    # results.md, learning_curve.pdf
+```
+
+**Label check.** `handcheck/labels_<name>.csv` holds 100 test pairs per labeler.
+Fill `passage_a` and `passage_b` with `supports`, `refutes` or `unclear`, working
+alone and without opening the answer key, which is kept out of the repo. Once both
+are done, run `python -m medhallu.handcheck score --labelers neal jai` on the
+machine that has the key.
+
+## MedHallu: data and splits
 
 [MedHallu](https://huggingface.co/datasets/UTAustin-AIHealth/MedHallu): each
 record has a question, PubMed evidence passages, the ground-truth answer, an
@@ -38,9 +109,11 @@ hallucination category. Each record gives two examples, one per answer.
 **Input format:** `[CLS] question [SEP] evidence [SEP] answer [SEP]`, at most 512
 tokens. Question ≤ 64 and answer ≤ 160 tokens. If evidence overflows, a fixed,
 answer-independent rule keeps the sentences with the most question content
-words, in document order. Both answers to a question therefore always see
-identical evidence. With the PubMedBERT tokenizer, evidence overflows for
-3.4% of test questions; the median input is 343 tokens.
+words, in document order. The space left for evidence depends on the answer's
+length, so when evidence is cut the two answers can keep slightly different
+sentences (264 of 8,099 train, 19 of 900 dev and 30 of 1,000 test questions).
+With the PubMedBERT tokenizer, evidence is cut for at least one answer in 367
+train (4.5%), 30 dev (3.3%) and 39 test (3.9%) questions.
 
 ## Evaluation
 
@@ -159,12 +232,17 @@ patience 2, and the best checkpoint is restored before testing.
 src/medhallu/
   data.py       MedHallu loading, leakage-safe splits, synthetic test records
   encoding.py   input construction, evidence selection rule, evidence shuffling
-  losses.py     BCE + pairwise ranking loss
+  losses.py     BCE + pairwise ranking loss (matched or mismatched pairs)
   metrics.py    threshold selection, metrics, difficulty/category/length breakdowns
   train.py      fine-tuning CLI
   baselines.py  TF-IDF / length baselines
   aggregate.py  seed summaries, dev-selected λ, paired bootstrap
   analyze.py    error analysis
+  vitaminc.py   VitaminC matched pairs, overlap-free splits
+  shortcuts.py  claim-only / passage-only / overlap checks, truncation counts
+  experiment.py VitaminC pilot, tuning and main sweep
+  report.py     VitaminC tables, paired intervals, learning-curve figure
+  handcheck.py  blind label-check sheets and agreement scores
 scripts/run_all.sh
 tests/
 ```

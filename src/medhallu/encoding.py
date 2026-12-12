@@ -2,9 +2,11 @@
 
 Layout: [CLS] question [SEP] evidence [SEP] answer [SEP]. The question and
 answer are capped first; evidence gets the remaining budget. When evidence does
-not fit, a fixed answer-independent rule selects sentences (see
-``select_sentences``), so both answers to a question always see identical
-evidence.
+not fit, sentences are ranked by a rule that ignores the answer (see
+``select_sentences``). The budget still depends on the answer's length, so when
+evidence is cut, a longer answer can keep fewer sentences than its partner
+(30 of 1,000 MedHallu test questions). Claims have no question, so that
+segment is dropped when it is empty.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import re
 
 from .data import Record
 
-INPUT_MODES = ("full", "no_evidence", "shuffled_evidence", "answer_only")
+INPUT_MODES = ("full", "no_evidence", "shuffled_evidence", "answer_only", "evidence_only")
 
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\[])")
 _WORD = re.compile(r"[a-z0-9]+")
@@ -64,16 +66,27 @@ def shuffled_knowledge(records: list[Record], seed: int) -> dict[str, tuple[str,
 
 
 class InputEncoder:
-    def __init__(self, tokenizer, max_length: int = 512, max_question_tokens: int = 64, max_answer_tokens: int = 160):
+    def __init__(
+        self,
+        tokenizer,
+        max_length: int = 512,
+        max_question_tokens: int = 64,
+        max_answer_tokens: int = 160,
+        cache: dict[str, list[int]] | None = None,
+    ):
         if tokenizer.cls_token_id is None or tokenizer.sep_token_id is None:
             raise ValueError("Tokenizer must define CLS and SEP tokens.")
         self.tokenizer = tokenizer
         self.max_length = max_length
         self.max_question_tokens = max_question_tokens
         self.max_answer_tokens = max_answer_tokens
+        self.cache = {} if cache is None else cache
 
     def _ids(self, text: str) -> list[int]:
-        return self.tokenizer(text, add_special_tokens=False)["input_ids"]
+        ids = self.cache.get(text)
+        if ids is None:
+            ids = self.cache[text] = self.tokenizer(text, add_special_tokens=False)["input_ids"]
+        return ids
 
     def encode_evidence(self, question: str, knowledge: tuple[str, ...], budget: int) -> list[int]:
         sentences = split_sentences(knowledge)
@@ -85,13 +98,17 @@ class InputEncoder:
         if mode not in INPUT_MODES:
             raise ValueError(f"Unknown input mode {mode!r}; expected one of {INPUT_MODES}.")
         cls, sep = self.tokenizer.cls_token_id, self.tokenizer.sep_token_id
-        answer_ids = self._ids(answer)[: self.max_answer_tokens]
 
+        if mode == "evidence_only":
+            ids = [cls, *self.encode_evidence(question, knowledge, self.max_length - 2), sep]
+            return {"input_ids": ids, "token_type_ids": [0] * len(ids)}
+
+        answer_ids = self._ids(answer)[: self.max_answer_tokens]
         if mode == "answer_only":
             first = [cls]
         else:
             question_ids = self._ids(question)[: self.max_question_tokens]
-            first = [cls, *question_ids, sep]
+            first = [cls, *question_ids, sep] if question_ids else [cls]
             if mode != "no_evidence":
                 budget = self.max_length - len(first) - len(answer_ids) - 2
                 first += self.encode_evidence(question, knowledge, budget) + [sep]

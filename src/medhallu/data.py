@@ -14,7 +14,12 @@ TEST_CONFIG = "pqa_labeled"
 
 @dataclass(frozen=True)
 class Record:
-    """One MedHallu question with its matched correct/hallucinated answers."""
+    """One question with its matched correct/hallucinated answers.
+
+    MedHallu pairs two answers with the same evidence. VitaminC pairs the same
+    answer (a claim) with two passages; there ``counter_knowledge`` is the
+    evidence shown with the hallucinated side.
+    """
 
     record_id: str
     question: str
@@ -24,6 +29,8 @@ class Record:
     difficulty: str
     category: str
     source: str
+    counter_knowledge: tuple[str, ...] | None = None
+    page: str = ""
 
 
 @dataclass
@@ -32,6 +39,7 @@ class Splits:
     dev: list[Record]
     test: list[Record]
     report: dict = field(default_factory=dict)
+    extra_tests: dict[str, list[Record]] = field(default_factory=dict)
 
 
 def normalize_text(text: str) -> str:

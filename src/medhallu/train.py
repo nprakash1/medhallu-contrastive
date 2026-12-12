@@ -25,20 +25,24 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_
 
 from .data import Record, Splits, limit, load_splits
 from .encoding import INPUT_MODES, InputEncoder, shuffled_knowledge
-from .losses import combined_loss
+from .losses import PAIRINGS, combined_loss
 from .metrics import evaluate_predictions, predictions_frame, select_threshold
 
 MODEL_ALIASES = {
     "pubmedbert": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
     "bert-base": "google-bert/bert-base-uncased",
 }
+# Token ids by model and text, shared by every run in one process (sweeps re-encode the same data).
+_TOKEN_CACHE: dict[str, dict[str, list[int]]] = {}
 SELECT_METRICS = ("auroc", "macro_f1", "length_matched_macro_f1", "length_matched_auroc")
 
 
 @dataclass
 class TrainConfig:
     model: str = "pubmedbert"
+    dataset: str = "medhallu"
     lambda_rank: float = 0.0
+    rank_pairing: str = "matched"
     input_mode: str = "full"
     seed: int = 13
     split_seed: int = 0
@@ -65,6 +69,8 @@ class TrainConfig:
     precision: str = "auto"
     num_workers: int = 0
     save_model: bool = False
+    eval_test: bool = True
+    compact_predictions: bool = False
     cache_dir: str | None = None
 
     @property
@@ -76,23 +82,27 @@ class TrainConfig:
         return self.model if self.model in MODEL_ALIASES else Path(self.model).name
 
     def resolved_run_name(self) -> str:
-        return self.run_name or f"{self.model_label}_{self.input_mode}_lam{self.lambda_rank:g}_s{self.seed}"
+        pairing = "" if self.rank_pairing == "matched" else f"-{self.rank_pairing}"
+        return self.run_name or f"{self.model_label}_{self.input_mode}_lam{self.lambda_rank:g}{pairing}_s{self.seed}"
 
 
 class PairDataset(Dataset):
     """One item per question: encodings of its correct and hallucinated answers."""
 
     def __init__(self, records: list[Record], encoder: InputEncoder, mode: str, shuffle_seed: int = 0):
+        if mode == "shuffled_evidence" and any(r.counter_knowledge for r in records):
+            raise ValueError("shuffled_evidence is undefined when the two sides of a pair have different evidence")
         knowledge = shuffled_knowledge(records, shuffle_seed) if mode == "shuffled_evidence" else None
         encode_mode = "full" if mode == "shuffled_evidence" else mode
         self.records = records
         self.items = []
         for r in records:
             evidence = knowledge[r.record_id] if knowledge else r.knowledge
+            counter = r.counter_knowledge or evidence
             self.items.append(
                 (
                     encoder.encode(r.question, evidence, r.correct, encode_mode),
-                    encoder.encode(r.question, evidence, r.hallucinated, encode_mode),
+                    encoder.encode(r.question, counter, r.hallucinated, encode_mode),
                 )
             )
 
@@ -179,7 +189,25 @@ def evaluate_split(model, records, encoder, mode, cfg, device, autocast, collate
     return df, evaluate_predictions(df, threshold)
 
 
+def save_predictions(df, path: Path, compact: bool) -> None:
+    """Full CSV, or only ids and scores (large test sets, many runs)."""
+    if not compact:
+        df.to_csv(path.with_suffix(".csv"), index=False)
+        return
+    wide = df.pivot(index="record_id", columns="answer_type", values="score")
+    np.savez_compressed(
+        path.with_suffix(".npz"),
+        record_id=wide.index.to_numpy(dtype=str),
+        correct=wide["correct"].to_numpy(np.float32),
+        hallucinated=wide["hallucinated"].to_numpy(np.float32),
+    )
+
+
 def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
+    if splits is None and cfg.dataset != "medhallu":
+        raise ValueError("Pass `splits` for other datasets; see medhallu.experiment for VitaminC.")
+    if cfg.rank_pairing not in PAIRINGS:
+        raise ValueError(f"rank_pairing must be one of {PAIRINGS}")
     if cfg.input_mode not in INPUT_MODES:
         raise ValueError(f"input_mode must be one of {INPUT_MODES}")
     if cfg.select_metric not in SELECT_METRICS:
@@ -199,7 +227,8 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
     tokenizer = AutoTokenizer.from_pretrained(cfg.model_id, cache_dir=cfg.cache_dir)
     model = AutoModelForSequenceClassification.from_pretrained(cfg.model_id, num_labels=1, cache_dir=cfg.cache_dir)
     model.to(device)
-    encoder = InputEncoder(tokenizer, cfg.max_length, cfg.max_question_tokens, cfg.max_answer_tokens)
+    cache = _TOKEN_CACHE.setdefault(cfg.model_id, {})
+    encoder = InputEncoder(tokenizer, cfg.max_length, cfg.max_question_tokens, cfg.max_answer_tokens, cache)
     collate = make_collate(tokenizer.pad_token_id)
 
     train_set = PairDataset(train_records, encoder, cfg.input_mode, shuffle_seed=cfg.split_seed)
@@ -254,7 +283,7 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
         for i, (inputs, n_pairs) in enumerate(train_loader):
             with autocast():
                 scores = model(**to_model_inputs(model, inputs, device)).logits.squeeze(-1)
-            loss, parts = combined_loss(scores.float(), n_pairs, cfg.lambda_rank)
+            loss, parts = combined_loss(scores.float(), n_pairs, cfg.lambda_rank, cfg.rank_pairing)
             loss = loss / cfg.grad_accum
             if scaler:
                 scaler.scale(loss).backward()
@@ -299,12 +328,20 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
 
     dev_df, dev_report = evaluate_split(model, dev_records, encoder, cfg.input_mode, cfg, device, autocast, collate)
     threshold = dev_report["threshold"]
-    test_df, test_report = evaluate_split(model, test_records, encoder, cfg.input_mode, cfg, device, autocast, collate, threshold)
-    dev_df.to_csv(out_dir / "predictions_dev.csv", index=False)
-    test_df.to_csv(out_dir / "predictions_test.csv", index=False)
+    save_predictions(dev_df, out_dir / "predictions_dev", cfg.compact_predictions)
+
+    # Tuning runs set eval_test=False, so no choice can be made by looking at test.
+    test_report, extra_reports = None, {}
+    if cfg.eval_test:
+        test_df, test_report = evaluate_split(model, test_records, encoder, cfg.input_mode, cfg, device, autocast, collate, threshold)
+        save_predictions(test_df, out_dir / "predictions_test", cfg.compact_predictions)
+        for name, records in splits.extra_tests.items():
+            records = limit(records, cfg.limit_eval, cfg.split_seed)
+            extra_df, extra_reports[name] = evaluate_split(model, records, encoder, cfg.input_mode, cfg, device, autocast, collate, threshold)
+            save_predictions(extra_df, out_dir / f"predictions_test_{name}", cfg.compact_predictions)
 
     ablations = {}
-    if cfg.input_mode == "full":
+    if cfg.input_mode == "full" and cfg.eval_test:
         for mode in cfg.eval_input_modes:
             abl_df, ablations[mode] = evaluate_split(model, test_records, encoder, mode, cfg, device, autocast, collate, threshold)
             abl_df.to_csv(out_dir / f"predictions_test_{mode}.csv", index=False)
@@ -317,12 +354,13 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
         "train_seconds": round(time.time() - start, 1),
         "dev": dev_report,
         "test": test_report,
+        "extra_tests": extra_reports,
         "test_evidence_ablations": ablations,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    h = test_report["headline"]
+    split_name, h = ("test", test_report["headline"]) if test_report else ("dev", dev_report["headline"])
     print(
-        f"[test] {cfg.resolved_run_name()} macro_f1={h['macro_f1']:.4f} halluc_f1={h['hallucination_f1']:.4f} "
+        f"[{split_name}] {cfg.resolved_run_name()} macro_f1={h['macro_f1']:.4f} halluc_f1={h['hallucination_f1']:.4f} "
         f"auroc={h['auroc']:.4f} pair_acc={h['pairwise_accuracy']:.4f} hard_halluc_f1={h['hard_hallucination_f1']:.4f}",
         flush=True,
     )
@@ -334,6 +372,7 @@ def parse_args(argv=None) -> TrainConfig:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default=defaults.model, help=f"alias ({', '.join(MODEL_ALIASES)}) or HF id/path")
     p.add_argument("--lambda-rank", type=float, default=defaults.lambda_rank)
+    p.add_argument("--rank-pairing", choices=PAIRINGS, default=defaults.rank_pairing)
     p.add_argument("--input-mode", choices=INPUT_MODES, default=defaults.input_mode)
     p.add_argument("--seed", type=int, default=defaults.seed)
     p.add_argument("--split-seed", type=int, default=defaults.split_seed)
