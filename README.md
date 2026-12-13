@@ -91,6 +91,58 @@ alone and without opening the answer key, which is kept out of the repo. Once bo
 are done, run `python -m medhallu.handcheck score --labelers neal jai` on the
 machine that has the key.
 
+## Images and captions (BiVLC)
+
+The same question with CLIP: does training on matched pairs help a model reject a
+caption that says something the picture does not show? Each case has two images
+and two captions that differ in one detail, so a caption-only or image-only model
+scores at chance. Training cases come from TROHN-Img, test cases from BiVLC.
+
+All losses see the same cases in the same batches; only the added term differs:
+
+| name | loss |
+|---|---|
+| `normal` | CLIP's contrastive loss against unrelated cases (matched partner left out) |
+| `matched` | `normal` + λ · softplus(s⁻ − s⁺) between the two versions of one case |
+| `mismatched` | `normal` + the same ranking term between two different cases (control) |
+| `bce` | `normal` + a yes/no loss on the same matched pairs |
+
+Use [`notebooks/imagecap_colab.ipynb`](notebooks/imagecap_colab.ipynb), or:
+
+```bash
+python -m medhallu.imagecap --train 20000 --dev 1000   # download and prepare
+python -m medhallu.clip_experiment base              # untrained CLIP
+python -m medhallu.clip_experiment tune              # learning rate, chosen on `normal`
+python -m medhallu.clip_experiment main
+python -m medhallu.clip_experiment report
+```
+
+### Hypothesis and analysis plan (images)
+
+Written 2026-12-13, before any training run, and after the VitaminC results.
+
+1. `matched` beats `normal`. Ordinary CLIP training compares a photo with unrelated
+   captions, so it never has to notice a small wrong detail. On VitaminC, BCE already
+   saw both versions of every claim, which is our explanation for the tie there.
+2. `matched` beats `mismatched`. If not, the gain is not about matched pairs.
+3. `bce` roughly ties with `matched`: seeing the matched pair matters more than which
+   loss is used on it.
+
+The primary metric is the share of BiVLC cases with all four choices right. λ is
+fixed at 1 and the learning rate is chosen on `normal`, per model. Every model and
+seed is reported.
+
+- **Small pilot**: CLIP ViT-B/32, 3,000 training cases, seeds 13, 42 and 87.
+- **Full run**: 20,000 training cases, 5 epochs, seeds 13, 42, 87, 101 and 202, on
+  CLIP ViT-B/32, CLIP ViT-B/16 and LAION CLIP ViT-B/32.
+- **Stop rule**: ViT-B/32 goes first. If its 95% interval for `matched` − `normal`
+  does not exclude zero, the other two models are not run and this is reported as a tie.
+
+The stop rule first said that the small pilot decides. It was changed the same day,
+when a faster GPU became available, before any `matched` run had finished.
+
+Untrained CLIP ViT-B/32 scores 49.06 here, equal to the published BiVLC value.
+
 ## MedHallu: data and splits
 
 [MedHallu](https://huggingface.co/datasets/UTAustin-AIHealth/MedHallu): each
@@ -243,6 +295,8 @@ src/medhallu/
   experiment.py VitaminC pilot, tuning and main sweep
   report.py     VitaminC tables, paired intervals, learning-curve figure
   handcheck.py  blind label-check sheets and agreement scores
+  imagecap.py   TROHN-Img / BiVLC download and preparation
+  clip_experiment.py  CLIP losses, training, stages and report
 scripts/run_all.sh
 tests/
 ```
