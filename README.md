@@ -143,6 +143,65 @@ when a faster GPU became available, before any `matched` run had finished.
 
 Untrained CLIP ViT-B/32 scores 49.06 here, equal to the published BiVLC value.
 
+## Medical images and captions (ROCOv2, BiomedCLIP)
+
+The same experiment in medicine, with real images on both sides of every case. A case
+is two radiology images from [ROCOv2](https://arxiv.org/abs/2405.10004) whose captions
+are worded alike but differ in a medical detail of the same type:
+
+> A: Increased flow of the **right** thyroid lobe on color doppler ultrasound
+> B: Increased flow of the **left** thyroid lobe on color doppler ultrasound
+
+`rocotwins.py` picks the pairs from captions only, never from a model's scores, and
+stores them in `roco_twins.csv`: 4,508 training, 400 tuning and 1,499 test cases.
+Synonyms ("radiograph" and "x-ray", "hepatic" and "liver") do not count as a
+difference. Bracketed notes on marks drawn on the image, such as "(red arrow)", are
+removed from the captions, because they can give the answer away. Each image is used once. Test images come from ROCOv2's validation and
+test splits, and training captions that also appear there are excluded. After the
+download, cases are dropped if their two images are the same or if they repeat an
+image of a test case; `report.json` has the counts.
+
+Use [`notebooks/biomedclip_colab.ipynb`](notebooks/biomedclip_colab.ipynb), or:
+
+```bash
+pip install -e ".[biomedclip]"
+python -m medhallu.rocotwins prepare --root data/rocotwins   # downloads 18.6 GB, keeps about 2 GB
+DATA="--data data/rocotwins --output-dir results/rocotwins"
+python -m medhallu.clip_experiment base $DATA --model biomedclip
+python -m medhallu.clip_experiment tune $DATA --model biomedclip
+python -m medhallu.clip_experiment main $DATA --model biomedclip
+python -m medhallu.clip_experiment report $DATA
+```
+
+### Hypothesis and analysis plan (medical images)
+
+Written 2026-12-13, before any training result on these cases was seen, and after the CLIP
+ViT-B/32 result on BiVLC (`matched` − `normal` = +5.6 points).
+
+1. `matched` beats `normal` on BiomedCLIP. This is the primary comparison, on the
+   share of test cases with all four choices right. It counts as a gain only if both
+   95% intervals, across seeds and over test cases, are above zero.
+2. `matched` beats `mismatched`.
+3. `bce` does at least as well as `matched`, as it did on BiVLC.
+4. Left/right cases are where BiomedCLIP has most room to improve: untrained, it got
+   about half of them right in a first look at 498 test cases, against 94% for imaging
+   type. Results are reported by type of detail, as a secondary analysis.
+5. General CLIP ViT-B/16 (same image encoder size) shows the same direction on the
+   same medical cases.
+
+Settings are those of the BiVLC runs: 5 epochs, 64 cases per batch, λ = 1, seeds 13,
+42, 87, 101 and 202, learning rate chosen on `normal` per model. Both models are run
+and reported whatever the result.
+
+A code check on a Mac (a sample of these cases, one seed, learning rate not tuned) finished
+after this plan was written. It did not change the plan and is not a result.
+
+Limits to report: pairs were matched by rule and not checked by a radiologist, so some
+captions may fit both images; some images still carry arrows or printed text; many
+pairs differ in view or imaging type and not in a diagnosis; BiomedCLIP was trained on
+figures from PubMed Central, where ROCOv2 also comes from, so it has probably seen some
+of these images (this affects all four losses equally).
+
 ## MedHallu: data and splits
 
 [MedHallu](https://huggingface.co/datasets/UTAustin-AIHealth/MedHallu): each
@@ -296,6 +355,7 @@ src/medhallu/
   report.py     VitaminC tables, paired intervals, learning-curve figure
   handcheck.py  blind label-check sheets and agreement scores
   imagecap.py   TROHN-Img / BiVLC download and preparation
+  rocotwins.py  ROCOv2 radiology pairs (roco_twins.csv) and their images
   clip_experiment.py  CLIP losses, training, stages and report
 scripts/run_all.sh
 tests/

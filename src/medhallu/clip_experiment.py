@@ -43,6 +43,7 @@ MODELS = {  # alias: (Hugging Face id, revision)
     "clip-b32": ("openai/clip-vit-base-patch32", "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"),
     "clip-b16": ("openai/clip-vit-base-patch16", "57c216476eefef5ab752ec549e440a49ae4ae5f3"),
     "laion-b32": ("laion/CLIP-ViT-B-32-laion2B-s34B-b79K", "1a25a446712ba5ee05982a381eed697ef9b435cf"),
+    "biomedclip": ("microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224", "9f341de24bfb00180f1b847274256e9b65a3a32e"),
 }
 SEEDS = (13, 42, 87, 101, 202)
 TUNE_SEED = 0  # never reused in the main stage
@@ -118,7 +119,7 @@ class Inputs:
 
     def __init__(self, cases: Cases, tokenizer, device):
         self.images, self.n, self.device = cases.images, len(cases), device
-        enc = tokenizer([c for pair in cases.captions for c in pair], padding="max_length", truncation=True, max_length=77, return_tensors="pt")
+        enc = tokenizer([c for pair in cases.captions for c in pair], padding="max_length", truncation=True, max_length=min(tokenizer.model_max_length, 256), return_tensors="pt")
         self.ids, self.mask = enc["input_ids"], enc["attention_mask"]
         self.mean, self.std = (torch.tensor(v, device=device).view(1, 3, 1, 1) for v in (MEAN, STD))
 
@@ -159,6 +160,11 @@ def case_scores(image: np.ndarray, caption: np.ndarray) -> np.ndarray:
     return np.einsum("cid,ctd->cit", image, caption)
 
 
+def case_group(s: np.ndarray) -> np.ndarray:
+    """For each case: are all four choices right?"""
+    return (s[:, 0, 0] > s[:, 0, 1]) & (s[:, 1, 1] > s[:, 1, 0]) & (s[:, 0, 0] > s[:, 1, 0]) & (s[:, 1, 1] > s[:, 0, 1])
+
+
 def score_metrics(s: np.ndarray) -> dict[str, float]:
     right_caption = np.stack([s[:, 0, 0] > s[:, 0, 1], s[:, 1, 1] > s[:, 1, 0]], 1)
     right_image = np.stack([s[:, 0, 0] > s[:, 1, 0], s[:, 1, 1] > s[:, 0, 1]], 1)
@@ -185,7 +191,39 @@ def evaluate(model, inputs: Inputs, autocast) -> tuple[dict, np.ndarray]:
 # --- training ----------------------------------------------------------------
 
 
+class OpenClip(torch.nn.Module):
+    """Gives an open_clip model the two methods of CLIPModel that are used here."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    @property
+    def logit_scale(self):
+        return self.model.logit_scale
+
+    def get_image_features(self, pixel_values):
+        return self.model.encode_image(pixel_values)
+
+    def get_text_features(self, input_ids, attention_mask):
+        return self.model.encode_text(input_ids)  # open_clip builds the same mask from the padding ids
+
+
+def load_biomedclip(device):
+    """BiomedCLIP is published for open_clip only (pip install open_clip_torch)."""
+    import open_clip
+    from huggingface_hub import snapshot_download
+
+    hf_id, revision = MODELS["biomedclip"]
+    folder = snapshot_download(hf_id, revision=revision, allow_patterns=["open_clip*", "token*", "vocab.txt", "special_tokens_map.json"])
+    model, tokenizer = open_clip.create_model(f"local-dir:{folder}"), AutoTokenizer.from_pretrained(folder)
+    tokenizer.model_max_length = 256
+    return OpenClip(model.float()).to(device), tokenizer
+
+
 def load_model(name: str, device):
+    if name == "biomedclip":
+        return load_biomedclip(device)
     hf_id, revision = MODELS.get(name, (name, None))
     return CLIPModel.from_pretrained(hf_id, revision=revision, dtype=torch.float32).to(device), AutoTokenizer.from_pretrained(hf_id, revision=revision)
 
@@ -259,8 +297,8 @@ def test_report(model, inputs, cases: Cases, autocast, out: Path) -> tuple[dict,
     overall, scores = evaluate(model, inputs, autocast)
     overall.pop("retrieval")  # BiVLC repeats photos, so ordinary retrieval is not defined on it
     np.savez_compressed(out / "scores_test.npz", scores=scores.astype(np.float32))
-    kinds = np.array([k.split("-")[0] for k in cases.kinds])
-    return overall, {k: score_metrics(scores[kinds == k]) for k in sorted(set(kinds))}
+    kinds = [k.split("-")[0].split("+") for k in cases.kinds]  # a case can differ in several details
+    return overall, {k: score_metrics(scores[np.array([k in c for c in kinds])]) for k in sorted({k for c in kinds for k in c})}
 
 
 # --- stages ------------------------------------------------------------------
@@ -310,15 +348,27 @@ def main_stage(args, data, device) -> None:
         run_once(args, data, device, loss, seed, lr, "main")
 
 
+def case_interval(root: Path, model: str, a: str, b: str, seeds, draws: int = 10000) -> tuple[float, float]:
+    """95% bootstrap interval over test cases for `group`, averaging each case over seeds first."""
+
+    def right(loss):
+        runs = [np.load(root / "main" / f"{Path(model).name}_{loss}_s{s}" / "scores_test.npz")["scores"] for s in seeds]
+        return np.mean([case_group(x) for x in runs], axis=0)
+
+    d, rng = right(a) - right(b), np.random.default_rng(0)
+    means = [d[rng.integers(len(d), size=len(d))].mean() for _ in range(draws)]
+    return tuple(np.percentile(means, [2.5, 97.5]))
+
+
 def report(args) -> None:
     root, rows, lines = Path(args.output_dir), [], ["# Image-caption results", ""]
     for path in sorted(root.glob("main/*/metrics.json")):
         m = json.loads(path.read_text())
-        rows.append({"model": m["config"]["model"], "loss": m["config"]["loss"], "seed": m["config"]["seed"], **m["test"], "retrieval": m["dev"]["retrieval"]})
+        rows.append({"model": m["config"]["model"], "loss": m["config"]["loss"], "seed": m["config"]["seed"], **m["test"], "retrieval": m["dev"]["retrieval"], "by_kind": m["test_by_kind"]})
     runs = pd.DataFrame(rows)
-    runs.to_csv(root / "runs.csv", index=False)
+    runs.drop(columns="by_kind").to_csv(root / "runs.csv", index=False)
     names = {"normal": "normal", "matched": "normal + matched ranking", "mismatched": "normal + mismatched ranking", "bce": "normal + yes/no on matched pairs"}
-    lines += [f"{runs['n_cases'].iloc[0]} BiVLC test cases, mean ± SD over seeds. Primary metric: all four right (chance 0.167).", ""]
+    lines += [f"{runs['n_cases'].iloc[0]} test cases, mean ± SD over seeds. Primary metric: all four right (chance 0.167).", ""]
     lines += ["| model | training | seeds | " + " | ".join(METRICS.values()) + " |", "|---" * (3 + len(METRICS)) + "|"]
     for model, g in runs.groupby("model"):
         before = root / "base" / Path(model).name / "metrics.json"
@@ -330,17 +380,27 @@ def report(args) -> None:
             r = g[g["loss"] == loss]
             if len(r):
                 lines.append(f"| {model} | {names[loss]} | {len(r)} | " + " | ".join(f"{r[k].mean():.3f}" + (f" ± {r[k].std(ddof=1):.3f}" if len(r) > 1 else "") for k in METRICS) + " |")
-    lines += ["", "Differences between runs with the same seed, with 95% CIs across seeds.", "", "| model | comparison | metric | seeds | difference | 95% CI |", "|---|---|---|---|---|---|"]
+    lines += ["", "Differences between runs with the same seed, with 95% CIs across seeds. The last column", "instead resamples the test cases, which matters most when the test set is small.", "", "| model | comparison | metric | seeds | difference | 95% CI | 95% CI over test cases |", "|---|---|---|---|---|---|---|"]
     for model, g in runs.groupby("model"):
         for a, b in COMPARISONS:
             for k in METRICS:
                 wide = g.pivot(index="seed", columns="loss", values=k)
                 if not {a, b} <= set(wide):
                     continue
-                d = (wide[a] - wide[b]).dropna().to_numpy()
+                paired = (wide[a] - wide[b]).dropna()
+                d = paired.to_numpy()
                 if len(d):
                     mean, lo, hi = t_interval(d)
-                    lines.append(f"| {model} | {a} − {b} | {METRICS[k]} | {len(d)} | {mean:+.3f} | " + ("n/a" if np.isnan(lo) else f"[{lo:+.3f}, {hi:+.3f}]") + " |")
+                    cases = "[{:+.3f}, {:+.3f}]".format(*case_interval(root, model, a, b, paired.index)) if k == "group" else ""
+                    lines.append(f"| {model} | {a} − {b} | {METRICS[k]} | {len(d)} | {mean:+.3f} | " + ("n/a" if np.isnan(lo) else f"[{lo:+.3f}, {hi:+.3f}]") + f" | {cases} |")
+    lines += ["", "All four right by type of detail, mean over seeds.", "", "| model | detail | cases | none | " + " | ".join(LOSSES) + " |", "|---" * (4 + len(LOSSES)) + "|"]
+    for model, g in runs.groupby("model"):
+        before = root / "base" / Path(model).name / "metrics.json"
+        none = json.loads(before.read_text())["test_by_kind"] if before.exists() else {}
+        for kind, first in g["by_kind"].iloc[0].items():
+            cells = [f"{none[kind]['group']:.3f}" if kind in none else ""]
+            cells += [f"{np.mean([m[kind]['group'] for m in g[g['loss'] == x]['by_kind']]):.3f}" if (g["loss"] == x).any() else "" for x in LOSSES]
+            lines.append(f"| {model} | {kind} | {first['n_cases']} | " + " | ".join(cells) + " |")
     (root / "results.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
