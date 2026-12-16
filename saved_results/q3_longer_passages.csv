@@ -1,0 +1,61 @@
+trained_at,tested_at,extra_negative,test,accuracy
+288,288,"Reversed, yes/no loss",Reversal test,77.760
+288,288,"Reversed, yes/no loss",Trial test,81.370
+288,288,"Reversed, yes/no loss",Retrieval,84.655
+288,288,"Reversed, yes/no loss","Reversal test, wrong passage",59.497
+288,288,"Reversed, yes/no loss","Trial test, wrong passage",59.754
+288,512,"Reversed, yes/no loss",Reversal test,76.737
+288,512,"Reversed, yes/no loss",Trial test,81.370
+288,512,"Reversed, yes/no loss",Retrieval,84.655
+288,512,"Reversed, yes/no loss","Reversal test, wrong passage",59.026
+288,512,"Reversed, yes/no loss","Trial test, wrong passage",59.754
+288,288,Reversed,Reversal test,80.179
+288,288,Reversed,Trial test,79.662
+288,288,Reversed,Retrieval,92.586
+288,288,Reversed,"Reversal test, wrong passage",54.724
+288,288,Reversed,"Trial test, wrong passage",58.720
+288,512,Reversed,Reversal test,77.321
+288,512,Reversed,Trial test,79.662
+288,512,Reversed,Retrieval,92.586
+288,512,Reversed,"Reversal test, wrong passage",56.461
+288,512,Reversed,"Trial test, wrong passage",58.720
+288,288,Unrelated,Reversal test,54.805
+288,288,Unrelated,Trial test,54.959
+288,288,Unrelated,Retrieval,96.552
+288,288,Unrelated,"Reversal test, wrong passage",52.597
+288,288,Unrelated,"Trial test, wrong passage",54.949
+288,512,Unrelated,Reversal test,54.432
+288,512,Unrelated,Trial test,54.959
+288,512,Unrelated,Retrieval,96.552
+288,512,Unrelated,"Reversal test, wrong passage",52.240
+288,512,Unrelated,"Trial test, wrong passage",54.949
+512,288,"Reversed, yes/no loss",Reversal test,78.523
+512,288,"Reversed, yes/no loss",Trial test,81.827
+512,288,"Reversed, yes/no loss",Retrieval,82.069
+512,288,"Reversed, yes/no loss","Reversal test, wrong passage",57.532
+512,288,"Reversed, yes/no loss","Trial test, wrong passage",59.733
+512,512,"Reversed, yes/no loss",Reversal test,75.747
+512,512,"Reversed, yes/no loss",Trial test,81.827
+512,512,"Reversed, yes/no loss",Retrieval,81.552
+512,512,"Reversed, yes/no loss","Reversal test, wrong passage",57.581
+512,512,"Reversed, yes/no loss","Trial test, wrong passage",59.733
+512,288,Reversed,Reversal test,82.890
+512,288,Reversed,Trial test,80.215
+512,288,Reversed,Retrieval,93.276
+512,288,Reversed,"Reversal test, wrong passage",54.984
+512,288,Reversed,"Trial test, wrong passage",59.300
+512,512,Reversed,Reversal test,79.140
+512,512,Reversed,Trial test,80.215
+512,512,Reversed,Retrieval,92.931
+512,512,Reversed,"Reversal test, wrong passage",55.666
+512,512,Reversed,"Trial test, wrong passage",59.300
+512,288,Unrelated,Reversal test,50.146
+512,288,Unrelated,Trial test,55.225
+512,288,Unrelated,Retrieval,96.724
+512,288,Unrelated,"Reversal test, wrong passage",53.360
+512,288,Unrelated,"Trial test, wrong passage",53.967
+512,512,Unrelated,Reversal test,51.039
+512,512,Unrelated,Trial test,55.225
+512,512,Unrelated,Retrieval,96.724
+512,512,Unrelated,"Reversal test, wrong passage",53.799
+512,512,Unrelated,"Trial test, wrong passage",53.967

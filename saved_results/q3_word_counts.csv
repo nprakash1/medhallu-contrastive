@@ -1,0 +1,4 @@
+word count,cases,Before fine-tuning,Unrelated,Reversed,"Reversed, yes/no loss"
+points to the true conclusion,68,73.5,57.1,87.4,89.7
+tied,30,66.7,56.0,79.3,79.3
+points to the reversed conclusion,18,77.8,41.1,51.1,47.8

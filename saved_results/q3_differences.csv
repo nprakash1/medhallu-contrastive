@@ -1,0 +1,189 @@
+encoder,comparison,test,points,seed_low,seed_high,case_low,case_high
+PubMedBERT,Reversed - Unrelated,Reversal test,28.149,25.872,30.427,17.938,38.394
+PubMedBERT,Reversed - Unrelated,Trial test,23.099,20.563,25.634,18.719,27.321
+PubMedBERT,Reversed - Unrelated,Retrieval,-3.966,-7.316,-0.615,-6.897,-1.552
+PubMedBERT,Reversed - Unrelated,"Reversal test, wrong passage",4.237,-2.313,10.787,-5.682,14.383
+PubMedBERT,Reversed - Unrelated,"Trial test, wrong passage",4.040,1.501,6.580,-0.231,8.164
+PubMedBERT,Reversed - Before fine-tuning,Reversal test,7.451,4.000,10.903,-4.173,19.091
+PubMedBERT,Reversed - Before fine-tuning,Trial test,18.779,18.028,19.530,14.437,23.028
+PubMedBERT,Reversed - Before fine-tuning,Retrieval,40.172,37.708,42.637,31.379,49.138
+PubMedBERT,Reversed - Before fine-tuning,"Reversal test, wrong passage",-11.607,-17.663,-5.551,-22.565,-0.958
+PubMedBERT,Reversed - Before fine-tuning,"Trial test, wrong passage",4.278,1.588,6.967,-0.338,8.937
+PubMedBERT,"Reversed - Reversed, yes/no loss",Reversal test,1.380,-0.532,3.292,-2.955,6.234
+PubMedBERT,"Reversed - Reversed, yes/no loss",Trial test,-2.299,-3.215,-1.383,-3.816,-0.815
+PubMedBERT,"Reversed - Reversed, yes/no loss",Retrieval,9.138,4.315,13.961,5.000,13.793
+PubMedBERT,"Reversed - Reversed, yes/no loss","Reversal test, wrong passage",-4.107,-9.275,1.061,-10.519,2.338
+PubMedBERT,"Reversed - Reversed, yes/no loss","Trial test, wrong passage",-0.446,-2.478,1.586,-2.595,1.648
+PubMedBERT,Reversed - Similar topic,Reversal test,30.860,25.946,35.775,20.162,41.364
+PubMedBERT,Reversed - Similar topic,Trial test,25.774,23.136,28.411,21.455,29.963
+PubMedBERT,Reversed - Similar topic,Retrieval,-5.517,-8.409,-2.625,-8.966,-2.586
+PubMedBERT,Reversed - Similar topic,"Reversal test, wrong passage",2.727,-4.056,9.510,-7.370,12.938
+PubMedBERT,Reversed - Similar topic,"Trial test, wrong passage",5.356,1.271,9.442,1.245,9.420
+PubMedBERT,Unrelated - Before fine-tuning,Reversal test,-20.698,-24.007,-17.389,-33.636,-7.484
+PubMedBERT,Unrelated - Before fine-tuning,Trial test,-4.319,-6.282,-2.357,-8.740,0.087
+PubMedBERT,Unrelated - Before fine-tuning,Retrieval,44.138,43.242,45.033,35.345,53.276
+PubMedBERT,Unrelated - Before fine-tuning,"Reversal test, wrong passage",-15.844,-17.153,-14.535,-27.256,-3.945
+PubMedBERT,Unrelated - Before fine-tuning,"Trial test, wrong passage",0.237,-1.918,2.393,-4.050,4.585
+PubMedBERT,"Reversed, yes/no loss - Before fine-tuning",Reversal test,6.071,4.054,8.089,-5.584,17.728
+PubMedBERT,"Reversed, yes/no loss - Before fine-tuning",Trial test,21.078,20.152,22.005,16.879,25.328
+PubMedBERT,"Reversed, yes/no loss - Before fine-tuning",Retrieval,31.034,28.413,33.656,20.690,41.379
+PubMedBERT,"Reversed, yes/no loss - Before fine-tuning","Reversal test, wrong passage",-7.500,-11.278,-3.722,-19.107,3.815
+PubMedBERT,"Reversed, yes/no loss - Before fine-tuning","Trial test, wrong passage",4.723,2.737,6.710,0.116,9.424
+PubMedBERT,25% reversed - Unrelated,Reversal test,20.032,16.851,23.213,11.120,29.156
+PubMedBERT,25% reversed - Unrelated,Trial test,19.003,15.291,22.715,15.097,22.815
+PubMedBERT,25% reversed - Unrelated,Retrieval,-0.862,-2.716,0.992,-2.586,0.172
+PubMedBERT,25% reversed - Unrelated,"Reversal test, wrong passage",3.393,-2.231,9.017,-6.234,12.971
+PubMedBERT,25% reversed - Unrelated,"Trial test, wrong passage",3.122,-1.088,7.332,-0.587,6.786
+PubMedBERT,75% reversed - Unrelated,Reversal test,26.071,24.826,27.317,16.087,35.926
+PubMedBERT,75% reversed - Unrelated,Trial test,23.023,19.739,26.306,18.733,27.140
+PubMedBERT,75% reversed - Unrelated,Retrieval,-1.724,-4.234,0.786,-3.621,-0.172
+PubMedBERT,75% reversed - Unrelated,"Reversal test, wrong passage",2.549,-4.074,9.171,-7.500,12.614
+PubMedBERT,75% reversed - Unrelated,"Trial test, wrong passage",4.196,1.081,7.312,0.001,8.242
+PubMedBERT,75% reversed - Reversed,Reversal test,-2.078,-4.580,0.424,-4.529,0.260
+PubMedBERT,75% reversed - Reversed,Trial test,-0.076,-2.551,2.399,-0.888,0.719
+PubMedBERT,75% reversed - Reversed,Retrieval,2.241,-0.336,4.819,0.690,3.966
+PubMedBERT,75% reversed - Reversed,"Reversal test, wrong passage",-1.688,-4.530,1.154,-4.400,0.812
+PubMedBERT,75% reversed - Reversed,"Trial test, wrong passage",0.156,-2.150,2.462,-1.030,1.335
+PubMedBERT,Before fine-tuning: correct - wrong passage,Reversal test,6.250,,,-5.438,17.938
+PubMedBERT,Before fine-tuning: correct - wrong passage,Trial test,5.615,,,1.261,9.968
+PubMedBERT,Unrelated: correct - wrong passage,Reversal test,1.396,-2.108,4.900,-11.056,13.994
+PubMedBERT,Unrelated: correct - wrong passage,Trial test,1.059,-0.770,2.888,-3.827,5.914
+PubMedBERT,Similar topic: correct - wrong passage,Reversal test,-2.825,-4.824,-0.825,-15.097,10.000
+PubMedBERT,Similar topic: correct - wrong passage,Trial test,-0.300,-2.078,1.478,-5.185,4.582
+PubMedBERT,25% reversed: correct - wrong passage,Reversal test,18.036,11.310,24.761,5.925,29.920
+PubMedBERT,25% reversed: correct - wrong passage,Trial test,16.939,14.987,18.892,12.416,21.354
+PubMedBERT,50% reversed: correct - wrong passage,Reversal test,24.968,21.810,28.125,12.987,36.900
+PubMedBERT,50% reversed: correct - wrong passage,Trial test,19.415,16.574,22.257,14.808,23.958
+PubMedBERT,75% reversed: correct - wrong passage,Reversal test,24.919,20.356,29.482,12.711,36.981
+PubMedBERT,75% reversed: correct - wrong passage,Trial test,19.885,18.289,21.482,15.341,24.452
+PubMedBERT,Reversed: correct - wrong passage,Reversal test,25.308,21.039,29.578,13.782,36.737
+PubMedBERT,Reversed: correct - wrong passage,Trial test,20.117,16.825,23.409,15.475,24.750
+PubMedBERT,"Reversed, yes/no loss: correct - wrong passage",Reversal test,19.821,17.275,22.368,6.980,32.549
+PubMedBERT,"Reversed, yes/no loss: correct - wrong passage",Trial test,21.970,19.976,23.965,17.358,26.448
+BERT-base,Reversed - Unrelated,Reversal test,0.292,-2.641,3.226,-6.461,6.754
+BERT-base,Reversed - Unrelated,Trial test,4.418,0.770,8.066,2.176,6.707
+BERT-base,Reversed - Unrelated,Retrieval,-1.552,-2.947,-0.156,-2.931,-0.345
+BERT-base,Reversed - Unrelated,"Reversal test, wrong passage",0.860,-2.097,3.817,-5.487,7.127
+BERT-base,Reversed - Unrelated,"Trial test, wrong passage",1.225,-0.235,2.685,-1.040,3.454
+BERT-base,Reversed - Before fine-tuning,Reversal test,3.019,0.631,5.408,-6.315,12.289
+BERT-base,Reversed - Before fine-tuning,Trial test,5.863,2.508,9.219,2.572,9.070
+BERT-base,Reversed - Before fine-tuning,Retrieval,57.931,57.035,58.827,49.138,66.552
+BERT-base,Reversed - Before fine-tuning,"Reversal test, wrong passage",4.237,0.604,7.870,-7.549,16.623
+BERT-base,Reversed - Before fine-tuning,"Trial test, wrong passage",-0.210,-2.049,1.628,-3.472,3.090
+BERT-base,"Reversed - Reversed, yes/no loss",Reversal test,-3.523,-7.326,0.281,-12.744,5.552
+BERT-base,"Reversed - Reversed, yes/no loss",Trial test,2.766,-1.181,6.713,0.136,5.403
+BERT-base,"Reversed - Reversed, yes/no loss",Retrieval,16.207,10.276,22.138,10.517,22.418
+BERT-base,"Reversed - Reversed, yes/no loss","Reversal test, wrong passage",-3.279,-4.925,-1.633,-11.266,5.276
+BERT-base,"Reversed - Reversed, yes/no loss","Trial test, wrong passage",-0.364,-2.311,1.583,-3.146,2.454
+BERT-base,Reversed - Similar topic,Reversal test,1.120,-2.918,5.159,-6.689,8.880
+BERT-base,Reversed - Similar topic,Trial test,4.172,1.252,7.092,1.845,6.617
+BERT-base,Reversed - Similar topic,Retrieval,-1.552,-3.311,0.207,-3.793,0.517
+BERT-base,Reversed - Similar topic,"Reversal test, wrong passage",0.162,-2.951,3.275,-5.958,6.347
+BERT-base,Reversed - Similar topic,"Trial test, wrong passage",1.154,0.257,2.050,-1.174,3.456
+BERT-base,Unrelated - Before fine-tuning,Reversal test,2.727,-0.435,5.890,-8.312,14.123
+BERT-base,Unrelated - Before fine-tuning,Trial test,1.445,-0.200,3.091,-2.361,5.218
+BERT-base,Unrelated - Before fine-tuning,Retrieval,59.483,58.726,60.240,50.517,68.103
+BERT-base,Unrelated - Before fine-tuning,"Reversal test, wrong passage",3.377,1.016,5.738,-9.286,16.055
+BERT-base,Unrelated - Before fine-tuning,"Trial test, wrong passage",-1.436,-3.202,0.331,-5.182,2.271
+BERT-base,"Reversed, yes/no loss - Before fine-tuning",Reversal test,6.542,5.003,8.082,-3.734,16.867
+BERT-base,"Reversed, yes/no loss - Before fine-tuning",Trial test,3.097,0.571,5.624,0.037,6.166
+BERT-base,"Reversed, yes/no loss - Before fine-tuning",Retrieval,41.724,35.364,48.084,32.586,50.517
+BERT-base,"Reversed, yes/no loss - Before fine-tuning","Reversal test, wrong passage",7.516,4.973,10.060,-4.335,19.676
+BERT-base,"Reversed, yes/no loss - Before fine-tuning","Trial test, wrong passage",0.154,-0.295,0.603,-3.192,3.551
+BERT-base,25% reversed - Unrelated,Reversal test,-3.458,-5.947,-0.969,-8.506,1.023
+BERT-base,25% reversed - Unrelated,Trial test,0.874,-2.700,4.447,-0.523,2.353
+BERT-base,25% reversed - Unrelated,Retrieval,-0.862,-2.716,0.992,-1.724,-0.172
+BERT-base,25% reversed - Unrelated,"Reversal test, wrong passage",-2.484,-5.493,0.525,-6.347,0.942
+BERT-base,25% reversed - Unrelated,"Trial test, wrong passage",-0.291,-2.061,1.479,-1.679,1.082
+BERT-base,75% reversed - Unrelated,Reversal test,-1.705,-6.363,2.954,-7.938,4.010
+BERT-base,75% reversed - Unrelated,Trial test,3.292,-0.287,6.870,1.190,5.485
+BERT-base,75% reversed - Unrelated,Retrieval,-0.862,-1.932,0.208,-1.897,-0.172
+BERT-base,75% reversed - Unrelated,"Reversal test, wrong passage",0.406,-5.129,5.941,-4.919,5.503
+BERT-base,75% reversed - Unrelated,"Trial test, wrong passage",0.115,-1.273,1.502,-1.898,2.130
+BERT-base,75% reversed - Reversed,Reversal test,-1.997,-7.114,3.121,-4.464,0.244
+BERT-base,75% reversed - Reversed,Trial test,-1.126,-2.911,0.658,-1.997,-0.269
+BERT-base,75% reversed - Reversed,Retrieval,0.690,-1.069,2.449,-0.172,1.897
+BERT-base,75% reversed - Reversed,"Reversal test, wrong passage",-0.455,-3.734,2.825,-3.052,2.305
+BERT-base,75% reversed - Reversed,"Trial test, wrong passage",-1.110,-1.897,-0.324,-2.062,-0.129
+BERT-base,Before fine-tuning: correct - wrong passage,Reversal test,11.769,,,0.568,23.133
+BERT-base,Before fine-tuning: correct - wrong passage,Trial test,7.161,,,3.558,10.764
+BERT-base,Unrelated: correct - wrong passage,Reversal test,11.120,5.987,16.253,-2.419,24.610
+BERT-base,Unrelated: correct - wrong passage,Trial test,10.042,8.821,11.263,5.163,14.784
+BERT-base,Similar topic: correct - wrong passage,Reversal test,9.594,5.182,14.006,-4.367,23.556
+BERT-base,Similar topic: correct - wrong passage,Trial test,10.216,8.999,11.433,5.234,14.989
+BERT-base,25% reversed: correct - wrong passage,Reversal test,10.146,7.562,12.730,-3.783,23.572
+BERT-base,25% reversed: correct - wrong passage,Trial test,11.207,7.125,15.288,6.641,15.653
+BERT-base,50% reversed: correct - wrong passage,Reversal test,9.724,8.004,11.444,-4.627,23.718
+BERT-base,50% reversed: correct - wrong passage,Trial test,12.101,7.415,16.786,7.509,16.599
+BERT-base,75% reversed: correct - wrong passage,Reversal test,9.010,6.416,11.604,-4.789,22.549
+BERT-base,75% reversed: correct - wrong passage,Trial test,13.219,9.824,16.613,8.601,17.608
+BERT-base,Reversed: correct - wrong passage,Reversal test,10.552,6.250,14.854,-3.263,23.799
+BERT-base,Reversed: correct - wrong passage,Trial test,13.235,10.347,16.122,8.782,17.595
+BERT-base,"Reversed, yes/no loss: correct - wrong passage",Reversal test,10.795,7.192,14.398,-1.201,23.150
+BERT-base,"Reversed, yes/no loss: correct - wrong passage",Trial test,10.105,7.727,12.483,6.002,14.049
+BioLinkBERT,Reversed - Unrelated,Reversal test,31.445,29.038,33.852,20.503,42.208
+BioLinkBERT,Reversed - Unrelated,Trial test,19.117,17.188,21.046,15.276,23.002
+BioLinkBERT,Reversed - Unrelated,Retrieval,-3.276,-5.191,-1.361,-6.207,-0.862
+BioLinkBERT,Reversed - Unrelated,"Reversal test, wrong passage",17.143,13.233,21.052,5.162,29.286
+BioLinkBERT,Reversed - Unrelated,"Trial test, wrong passage",3.145,2.017,4.273,-1.180,7.368
+BioLinkBERT,Reversed - Before fine-tuning,Reversal test,15.893,14.546,17.240,5.747,26.039
+BioLinkBERT,Reversed - Before fine-tuning,Trial test,12.550,11.656,13.444,8.231,16.887
+BioLinkBERT,Reversed - Before fine-tuning,Retrieval,17.414,15.499,19.329,9.655,25.690
+BioLinkBERT,Reversed - Before fine-tuning,"Reversal test, wrong passage",8.734,6.229,11.239,-3.458,21.185
+BioLinkBERT,Reversed - Before fine-tuning,"Trial test, wrong passage",1.092,0.337,1.847,-3.669,5.789
+BioLinkBERT,"Reversed - Reversed, yes/no loss",Reversal test,-0.698,-4.734,3.337,-4.464,3.036
+BioLinkBERT,"Reversed - Reversed, yes/no loss",Trial test,-0.213,-1.222,0.797,-1.329,0.850
+BioLinkBERT,"Reversed - Reversed, yes/no loss",Retrieval,3.621,0.850,6.391,1.034,6.724
+BioLinkBERT,"Reversed - Reversed, yes/no loss","Reversal test, wrong passage",2.370,-5.458,10.198,-2.322,7.387
+BioLinkBERT,"Reversed - Reversed, yes/no loss","Trial test, wrong passage",1.608,-0.355,3.570,0.040,3.228
+BioLinkBERT,Unrelated - Before fine-tuning,Reversal test,-15.552,-18.313,-12.791,-26.477,-4.675
+BioLinkBERT,Unrelated - Before fine-tuning,Trial test,-6.567,-9.106,-4.028,-10.756,-2.360
+BioLinkBERT,Unrelated - Before fine-tuning,Retrieval,20.690,20.690,20.690,12.931,28.448
+BioLinkBERT,Unrelated - Before fine-tuning,"Reversal test, wrong passage",-8.409,-11.589,-5.230,-20.715,3.961
+BioLinkBERT,Unrelated - Before fine-tuning,"Trial test, wrong passage",-2.053,-3.351,-0.756,-6.492,2.445
+BioLinkBERT,"Reversed, yes/no loss - Before fine-tuning",Reversal test,16.591,13.527,19.655,6.867,26.267
+BioLinkBERT,"Reversed, yes/no loss - Before fine-tuning",Trial test,12.763,12.201,13.324,8.387,17.228
+BioLinkBERT,"Reversed, yes/no loss - Before fine-tuning",Retrieval,13.793,11.652,15.934,5.690,22.586
+BioLinkBERT,"Reversed, yes/no loss - Before fine-tuning","Reversal test, wrong passage",6.364,0.791,11.936,-5.860,18.685
+BioLinkBERT,"Reversed, yes/no loss - Before fine-tuning","Trial test, wrong passage",-0.516,-2.060,1.029,-5.279,4.257
+BioLinkBERT,Before fine-tuning: correct - wrong passage,Reversal test,14.042,,,3.082,25.244
+BioLinkBERT,Before fine-tuning: correct - wrong passage,Trial test,13.006,,,8.358,17.661
+BioLinkBERT,Unrelated: correct - wrong passage,Reversal test,6.899,3.134,10.665,-5.909,19.724
+BioLinkBERT,Unrelated: correct - wrong passage,Trial test,8.492,4.814,12.170,3.903,13.148
+BioLinkBERT,Reversed: correct - wrong passage,Reversal test,21.201,18.245,24.158,11.688,30.925
+BioLinkBERT,Reversed: correct - wrong passage,Trial test,24.464,23.671,25.257,19.887,29.068
+BioLinkBERT,"Reversed, yes/no loss: correct - wrong passage",Reversal test,24.269,18.235,30.304,14.285,34.594
+BioLinkBERT,"Reversed, yes/no loss: correct - wrong passage",Trial test,26.284,25.055,27.513,21.525,31.026
+RoBERTa,Reversed - Unrelated,Reversal test,30.260,26.891,33.628,18.734,41.169
+RoBERTa,Reversed - Unrelated,Trial test,23.119,20.725,25.514,19.053,27.253
+RoBERTa,Reversed - Unrelated,Retrieval,-0.690,-1.862,0.483,-3.276,1.552
+RoBERTa,Reversed - Unrelated,"Reversal test, wrong passage",4.367,-4.657,13.391,-6.624,15.731
+RoBERTa,Reversed - Unrelated,"Trial test, wrong passage",-1.093,-2.417,0.231,-5.499,3.476
+RoBERTa,Reversed - Before fine-tuning,Reversal test,41.623,40.263,42.984,29.691,52.532
+RoBERTa,Reversed - Before fine-tuning,Trial test,22.510,20.853,24.167,18.057,26.982
+RoBERTa,Reversed - Before fine-tuning,Retrieval,95.690,95.690,95.690,91.724,98.793
+RoBERTa,Reversed - Before fine-tuning,"Reversal test, wrong passage",23.782,18.639,28.925,11.039,36.250
+RoBERTa,Reversed - Before fine-tuning,"Trial test, wrong passage",0.779,-0.159,1.717,-3.953,5.643
+RoBERTa,"Reversed - Reversed, yes/no loss",Reversal test,24.870,19.803,29.937,13.019,35.877
+RoBERTa,"Reversed - Reversed, yes/no loss",Trial test,23.999,19.441,28.558,20.270,27.767
+RoBERTa,"Reversed - Reversed, yes/no loss",Retrieval,8.621,5.500,11.741,4.483,13.103
+RoBERTa,"Reversed - Reversed, yes/no loss","Reversal test, wrong passage",2.776,-1.955,7.507,-7.695,12.922
+RoBERTa,"Reversed - Reversed, yes/no loss","Trial test, wrong passage",4.740,2.600,6.881,0.342,9.254
+RoBERTa,Unrelated - Before fine-tuning,Reversal test,11.364,8.346,14.381,1.298,21.023
+RoBERTa,Unrelated - Before fine-tuning,Trial test,-0.610,-3.196,1.977,-4.950,3.582
+RoBERTa,Unrelated - Before fine-tuning,Retrieval,96.379,95.207,97.552,92.931,99.138
+RoBERTa,Unrelated - Before fine-tuning,"Reversal test, wrong passage",19.416,14.027,24.804,8.148,30.471
+RoBERTa,Unrelated - Before fine-tuning,"Trial test, wrong passage",1.872,0.223,3.522,-2.577,6.362
+RoBERTa,"Reversed, yes/no loss - Before fine-tuning",Reversal test,16.753,12.252,21.255,4.805,27.922
+RoBERTa,"Reversed, yes/no loss - Before fine-tuning",Trial test,-1.489,-5.521,2.543,-5.496,2.461
+RoBERTa,"Reversed, yes/no loss - Before fine-tuning",Retrieval,87.069,83.948,90.190,81.724,91.897
+RoBERTa,"Reversed, yes/no loss - Before fine-tuning","Reversal test, wrong passage",21.006,16.506,25.507,10.162,31.315
+RoBERTa,"Reversed, yes/no loss - Before fine-tuning","Trial test, wrong passage",-3.961,-6.095,-1.827,-8.061,-0.065
+RoBERTa,Before fine-tuning: correct - wrong passage,Reversal test,8.766,,,1.867,16.396
+RoBERTa,Before fine-tuning: correct - wrong passage,Trial test,4.380,,,0.366,8.467
+RoBERTa,Unrelated: correct - wrong passage,Reversal test,0.714,-3.090,4.518,-11.266,12.565
+RoBERTa,Unrelated: correct - wrong passage,Trial test,1.897,-0.279,4.074,-2.517,6.351
+RoBERTa,Reversed: correct - wrong passage,Reversal test,26.607,22.132,31.082,14.107,38.685
+RoBERTa,Reversed: correct - wrong passage,Trial test,26.110,24.546,27.674,21.000,31.104
+RoBERTa,"Reversed, yes/no loss: correct - wrong passage",Reversal test,4.513,-3.984,13.010,-4.530,13.393
+RoBERTa,"Reversed, yes/no loss: correct - wrong passage",Trial test,6.851,2.588,11.115,3.440,10.258

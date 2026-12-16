@@ -1,0 +1,13 @@
+model,test,passage,accuracy
+Qwen2.5 1.5B,Reversal test,correct,93.019
+Qwen2.5 1.5B,Reversal test,wrong,71.916
+Qwen2.5 1.5B,Reversal test,none,73.864
+Qwen2.5 1.5B,Trial test,correct,83.047
+Qwen2.5 1.5B,Trial test,wrong,60.683
+Qwen2.5 1.5B,Trial test,none,68.288
+Qwen2.5 7B,Reversal test,correct,94.724
+Qwen2.5 7B,Reversal test,wrong,71.997
+Qwen2.5 7B,Reversal test,none,82.305
+Qwen2.5 7B,Trial test,correct,88.453
+Qwen2.5 7B,Trial test,wrong,65.459
+Qwen2.5 7B,Trial test,none,74.284

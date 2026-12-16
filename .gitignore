@@ -1,11 +1,16 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
-.pytest_cache/
-results/
-/data/
-smoke_results/
 *.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw scores, downloaded data, report drafts and credentials stay on this computer
+/results/
+/data/
+/report/
+*.zip
+.env
+.env.*
 .DS_Store
-# Blind label check: never share the key with the labelers
-handcheck/answer_key_do_not_open.csv

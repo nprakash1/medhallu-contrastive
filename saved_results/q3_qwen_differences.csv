@@ -1,0 +1,13 @@
+comparison,test,points,case_low,case_high
+Qwen2.5 1.5B - PubMedBERT (Reversed),Reversal test,12.273,3.912,20.861
+"Qwen2.5 1.5B - PubMedBERT (Reversed, yes/no loss)",Reversal test,13.653,5.194,22.127
+Qwen2.5 1.5B - BioLinkBERT (Reversed),Reversal test,4.643,-1.997,11.347
+Qwen2.5 1.5B - PubMedBERT (Reversed),Trial test,3.842,1.234,6.488
+"Qwen2.5 1.5B - PubMedBERT (Reversed, yes/no loss)",Trial test,1.543,-0.860,3.935
+Qwen2.5 1.5B - BioLinkBERT (Reversed),Trial test,2.468,-0.067,4.906
+Qwen2.5 7B - PubMedBERT (Reversed),Reversal test,13.977,5.730,22.549
+"Qwen2.5 7B - PubMedBERT (Reversed, yes/no loss)",Reversal test,15.357,6.640,24.140
+Qwen2.5 7B - BioLinkBERT (Reversed),Reversal test,6.347,-0.455,13.312
+Qwen2.5 7B - PubMedBERT (Reversed),Trial test,9.249,6.237,12.307
+"Qwen2.5 7B - PubMedBERT (Reversed, yes/no loss)",Trial test,6.949,3.993,9.909
+Qwen2.5 7B - BioLinkBERT (Reversed),Trial test,7.874,5.077,10.603

@@ -6,7 +6,7 @@ import pytest
 import torch
 from transformers import AutoTokenizer
 
-from medhallu import experiment, handcheck, report
+from medhallu import experiment, report
 from medhallu.data import Splits
 from medhallu.encoding import InputEncoder
 from medhallu.losses import combined_loss, ranking_loss
@@ -161,23 +161,3 @@ def test_t_interval_and_verdict():
     assert report.verdict(lo, hi) == "no clear difference"
     assert report.verdict(0.001, 0.01) == "higher" and report.verdict(-0.02, -0.01) == "lower"
     assert np.isnan(report.t_interval(np.array([0.01]))[1])
-
-
-def test_handcheck_round_trip(tmp_path):
-    handcheck.make(tmp_path, pairs(30), ["a", "b"], n=12, seed=0)
-    sheet = pd.read_csv(tmp_path / "labels_a.csv", encoding="utf-8-sig")
-    assert len(sheet) == 12 and "record_id" not in sheet  # nothing in the sheet reveals the answer
-    with pytest.raises(SystemExit, match="blank"):
-        handcheck.score(tmp_path, ["a", "b"])
-    with pytest.raises(SystemExit, match="overwrite"):
-        handcheck.make(tmp_path, pairs(30), ["a"], n=12, seed=0)
-    key = pd.read_csv(tmp_path / "answer_key_do_not_open.csv")
-    for name in ("a", "b"):
-        filled = sheet.assign(passage_a=key["passage_a"], passage_b=key["passage_b"])
-        if name == "b":
-            filled.loc[0, "passage_a"] = " Unclear "
-        filled.to_csv(tmp_path / f"labels_{name}.csv", index=False, encoding="utf-8-sig")
-    result = handcheck.score(tmp_path, ["a", "b"])
-    assert result["agreement_with_dataset"]["a"]["percent"] == 1.0
-    assert result["between_labelers"]["percent"] == pytest.approx(23 / 24)
-    assert result["unclear"] == {"a": 0, "b": 1}

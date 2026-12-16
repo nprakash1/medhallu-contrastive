@@ -1,7 +1,7 @@
 [project]
 name = "medhallu-contrastive"
 version = "0.1.0"
-description = "Pairwise contrastive vs. standard fine-tuning for medical hallucination detection on MedHallu"
+description = "How the choice of negatives decides what contrastive learning teaches a medical text encoder"
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.6",
@@ -31,5 +31,5 @@ where = ["src"]
 medhallu = ["*.csv"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]

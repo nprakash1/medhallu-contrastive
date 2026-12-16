@@ -1,0 +1,29 @@
+cases,encoder,extra_negative,reversal_accuracy
+all 116 cases,PubMedBERT,Unrelated,52.597
+all 116 cases,PubMedBERT,Similar topic,49.886
+all 116 cases,PubMedBERT,Reversed,80.747
+all 116 cases,PubMedBERT,"Reversed, yes/no loss",79.367
+all 116 cases,PubMedBERT,25% reversed,72.630
+all 116 cases,PubMedBERT,50% reversed,77.987
+all 116 cases,PubMedBERT,75% reversed,78.669
+all 116 cases,BERT-base,Unrelated,56.136
+all 116 cases,BERT-base,Similar topic,55.308
+all 116 cases,BERT-base,Reversed,56.429
+all 116 cases,BERT-base,"Reversed, yes/no loss",59.951
+all 116 cases,BERT-base,25% reversed,52.679
+all 116 cases,BERT-base,50% reversed,54.221
+all 116 cases,BERT-base,75% reversed,54.432
+96 agreed cases,PubMedBERT,Unrelated,52.028
+96 agreed cases,PubMedBERT,Similar topic,51.110
+96 agreed cases,PubMedBERT,Reversed,81.177
+96 agreed cases,PubMedBERT,"Reversed, yes/no loss",78.963
+96 agreed cases,PubMedBERT,25% reversed,71.442
+96 agreed cases,PubMedBERT,50% reversed,77.910
+96 agreed cases,PubMedBERT,75% reversed,78.851
+96 agreed cases,BERT-base,Unrelated,54.158
+96 agreed cases,BERT-base,Similar topic,52.817
+96 agreed cases,BERT-base,Reversed,55.048
+96 agreed cases,BERT-base,"Reversed, yes/no loss",60.530
+96 agreed cases,BERT-base,25% reversed,50.958
+96 agreed cases,BERT-base,50% reversed,53.380
+96 agreed cases,BERT-base,75% reversed,52.744
