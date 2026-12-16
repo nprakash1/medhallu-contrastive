@@ -123,8 +123,8 @@ question they answer.
 The repository has the code for every experiment, from downloading the data to the final tables. The notebooks
 fetch the public datasets and pretrained models themselves, in the exact versions we used.
 
-**Rerun an experiment:** open its notebook in Google Colab, choose a GPU and select *Run all*. The question 1
-and 2 notebooks also need this repository as a ZIP file. Their first cell explains how to add it.
+**Rerun an experiment:** open its notebook in Google Colab, choose a GPU and select *Run all*. No GitHub login is
+needed. The two image notebooks need an A100 or L4 GPU.
 
 | Notebook | Training runs | Total training time |
 |---|---:|---:|
