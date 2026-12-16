@@ -95,6 +95,12 @@ def load_scores(z, encoders, negatives):
     return cases, values
 
 
+def score_gap(z, negative):
+    """PubMedBERT's score for the true conclusion minus the reversed one, averaged over seeds."""
+    runs = [pd.read_csv(z.open(f"pubmed_{negative}_{seed}.csv")) for seed in SEEDS]
+    return np.mean([d.margin[d.split == "direction"] for d in runs], axis=0) / .05  # .05 is the temperature
+
+
 def case_groups(cases, test):
     if test == "retrieval":
         return [np.arange(116)]
@@ -129,8 +135,9 @@ def question_3(zips, out):
     reversal = cases[cases.split == "direction"]
     pd.DataFrame(dict(id=reversal.id, true_direction=np.where(reversal.label_up == 1, "increase", "decrease"),
                       unrelated_seeds_correct=values["pubmed", "random", "direction"].sum(0),
-                      reversed_seeds_correct=values["pubmed", "factual", "direction"].sum(0))
-                 ).to_csv(out / "q3_cases.csv", index=False, float_format="%g")
+                      reversed_seeds_correct=values["pubmed", "factual", "direction"].sum(0),
+                      unrelated_score_gap=score_gap(zips["main"], "random"), reversed_score_gap=score_gap(zips["main"], "factual"))
+                 ).to_csv(out / "q3_cases.csv", index=False, float_format="%.4g")
 
     rows, differences = [], []
     for model in ["Qwen2.5 1.5B", "Qwen2.5 7B"]:

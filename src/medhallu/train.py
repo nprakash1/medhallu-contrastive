@@ -32,6 +32,11 @@ MODEL_ALIASES = {
     "pubmedbert": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
     "bert-base": "google-bert/bert-base-uncased",
 }
+REVISIONS = {  # exact model versions; other models use their latest version
+    "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext": "e1354b7a3a09615f6aba48dfad4b7a613eef7062",
+    "google-bert/bert-base-uncased": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "FacebookAI/roberta-base": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+}
 # Token ids by model and text, shared by every run in one process (sweeps re-encode the same data).
 _TOKEN_CACHE: dict[str, dict[str, list[int]]] = {}
 SELECT_METRICS = ("auroc", "macro_f1", "length_matched_macro_f1", "length_matched_auroc")
@@ -224,8 +229,9 @@ def run(cfg: TrainConfig, splits: Splits | None = None) -> dict:
 
     device = resolve_device(cfg.device)
     autocast, scaler = autocast_for(device, cfg.precision)
-    tokenizer = AutoTokenizer.from_pretrained(cfg.model_id, cache_dir=cfg.cache_dir)
-    model = AutoModelForSequenceClassification.from_pretrained(cfg.model_id, num_labels=1, cache_dir=cfg.cache_dir)
+    tokenizer = AutoTokenizer.from_pretrained(cfg.model_id, revision=REVISIONS.get(cfg.model_id), cache_dir=cfg.cache_dir)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        cfg.model_id, num_labels=1, revision=REVISIONS.get(cfg.model_id), cache_dir=cfg.cache_dir)
     model.to(device)
     cache = _TOKEN_CACHE.setdefault(cfg.model_id, {})
     encoder = InputEncoder(tokenizer, cfg.max_length, cfg.max_question_tokens, cfg.max_answer_tokens, cache)

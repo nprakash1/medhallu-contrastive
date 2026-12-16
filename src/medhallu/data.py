@@ -8,6 +8,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 
 DATASET_ID = "UTAustin-AIHealth/MedHallu"
+REVISION = "515060458a945c633debc6fd5baac7764416b724"
 TRAIN_CONFIG = "pqa_artificial"
 TEST_CONFIG = "pqa_labeled"
 
@@ -49,7 +50,7 @@ def normalize_text(text: str) -> str:
 def load_records(config: str, cache_dir: str | None = None) -> list[Record]:
     from datasets import load_dataset
 
-    rows = load_dataset(DATASET_ID, config, split="train", cache_dir=cache_dir)
+    rows = load_dataset(DATASET_ID, config, split="train", revision=REVISION, cache_dir=cache_dir)
     return [
         Record(
             record_id=f"{config}-{i}",

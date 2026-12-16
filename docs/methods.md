@@ -94,7 +94,15 @@ radiologist checked the pairs, and BiomedCLIP has probably seen some of the imag
 
 Seeds are 13, 42, 87, 101 and 202. Settings marked as chosen were picked on development data. Question 3 uses a
 temperature of 0.05 and the final training step, with nothing chosen on its tests. Its settings were not tuned for
-each encoder. Rerunning on other hardware changes scores slightly.
+each encoder.
+
+**Versions.** The code asks for the exact dataset and model versions we used. The question 3 notebooks that reuse the main
+experiment's test cases also check a fingerprint of them and stop if anything differs.
+
+**What changes between computers.** Retrained scores move slightly with the hardware. PubMedBERT before fine-tuning is the
+extreme case, because it scores a conclusion and its reversal almost equally: 73.3 on Colab, 76 to 77 elsewhere. The MedHallu
+bag-of-words classifier keeps the 50,000 most common terms, and thousands of rare terms tie for the last places. Its AUROC
+is always .980, but macro-F1 ranges from about .905 to .928 (.915 in the report).
 
 **Intervals.** "Seed" intervals are 95% t-intervals over training runs. "Case" intervals resample the test cases 10,000
 times. Neither covers both sources of variation.

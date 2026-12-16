@@ -118,10 +118,38 @@ question they answer.
 - [src/medhallu](src/medhallu/): code for questions 1 and 2. The question 3 notebooks contain all of their own code.
 - [analysis/build.py](analysis/build.py): turns the raw scores into `saved_results`.
 
-## Run it
+## Reproduce it
+
+The repository has the code for every experiment, from downloading the data to the final tables. The notebooks
+fetch the public datasets and pretrained models themselves, in the exact versions we used.
 
 **Rerun an experiment:** open its notebook in Google Colab, choose a GPU and select *Run all*. The question 1
 and 2 notebooks also need this repository as a ZIP file. Their first cell explains how to add it.
+
+| Notebook | Training runs | Total training time |
+|---|---:|---:|
+| **q3_main_experiment** | 70 | 0.5 hours |
+| q3_other_encoders | 30 | 0.2 hours |
+| q3_longer_passages | 30 | 0.2 hours |
+| q3_qwen | none | – |
+| q3_label_check | none | – |
+| q1_medhallu | 9 | 0.3 hours |
+| q1_vitaminc | 122 | 42 hours |
+| q2_image_captions | 60 | 8 hours |
+| q2_radiology | 40 | 2 hours |
+
+Run counts leave out tuning. Times come from our Colab runs, include tuning and leave out downloads. The last three notebooks train two or three models at once,
+so the wait is shorter. The label check needs the ZIP file from the main experiment and a paid Anthropic API key. Set
+`SCOPE` to `all` and turn on `ALLOW_PAID_CALLS` to run it in full.
+
+**Not in the repository:**
+
+- **Trained model weights.** The notebooks keep only each model's scores, so the models have to be trained again.
+- **Scores for every test example.** They are too large, but each notebook writes them to a ZIP file. With all the ZIP files,
+  [analysis/build.py](analysis/build.py) rebuilds `saved_results` without a GPU.
+
+**What will differ:** retrained scores change slightly between GPUs, and a language model's judgments can change. We
+also read 29 difficult cases with AI assistance, which no code repeats.
 
 **Check the code** on any computer with Python 3.10 or newer. No GPU is needed:
 
