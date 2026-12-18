@@ -1,0 +1,21 @@
+model,training,test,accuracy,seed_low,seed_high
+MedCPT search encoders,As released,Reversal test,49.675,,
+MedCPT search encoders,As released,Trial test,50.785,,
+MedCPT search encoders,As released,Retrieval,100.000,,
+MedCPT search encoders,As released,"Reversal test, wrong passage",38.799,,
+MedCPT search encoders,As released,"Trial test, wrong passage",53.386,,
+MedCPT re-ranker,As released,Reversal test,71.753,,
+MedCPT re-ranker,As released,Trial test,74.495,,
+MedCPT re-ranker,As released,Retrieval,99.138,,
+MedCPT re-ranker,As released,"Reversal test, wrong passage",62.175,,
+MedCPT re-ranker,As released,"Trial test, wrong passage",61.306,,
+MedCPT re-ranker,Unrelated,Reversal test,70.016,68.707,71.326
+MedCPT re-ranker,Unrelated,Trial test,72.437,70.726,74.149
+MedCPT re-ranker,Unrelated,Retrieval,100.000,100.000,100.000
+MedCPT re-ranker,Unrelated,"Reversal test, wrong passage",51.883,50.602,53.165
+MedCPT re-ranker,Unrelated,"Trial test, wrong passage",56.817,55.566,58.068
+MedCPT re-ranker,Reversed,Reversal test,93.896,92.729,95.064
+MedCPT re-ranker,Reversed,Trial test,83.625,83.006,84.244
+MedCPT re-ranker,Reversed,Retrieval,100.000,100.000,100.000
+MedCPT re-ranker,Reversed,"Reversal test, wrong passage",72.045,69.485,74.606
+MedCPT re-ranker,Reversed,"Trial test, wrong passage",65.837,63.690,67.984

@@ -15,6 +15,7 @@ The notebooks and the question 1 and 2 tables use short names.
 | `normal` | CLIP's usual contrastive loss |
 | `direction`, `transfer` | Reversal test, trial test |
 | `1247`, `all` | Training on 1,247 or all 5,452 trial findings (`q3_trial_training`) |
+| `medcpt_search`, `medcpt_reranker` | MedCPT's two search encoders, and its re-ranker (`q3_medcpt`) |
 | `shuffled` | The model gets the wrong passage |
 | λ | Weight of the added loss. λ = 0 means no added loss |
 
@@ -67,6 +68,14 @@ on the same day, when a faster GPU became available and before any matched run h
 | With reversed negatives, all 5,452 findings beat 1,247 | Right, but only by 2.5 (PubMedBERT) and 1.8 points (BioLinkBERT) |
 | The reversal test improves less than with MedHallu training | Right: 77.9 against 80.7 (PubMedBERT) and 83.2 against 88.4 (BioLinkBERT) |
 
+**MedCPT** (2026-12-17, written in the notebook before any run; only the re-ranker was trained in the run we report)
+
+| Prediction | Outcome |
+|---|---|
+| MedCPT as released scores well below our PubMedBERT with reversed negatives, and close to its own score with a wrong passage | Partly right. Both parts score below it (search encoders 49.7 and 50.8, re-ranker 71.8 and 74.5), but the re-ranker scores 10 to 13 points above its wrong-passage score |
+| Cross-encoders trained with unrelated negatives stay near chance | Wrong. The re-ranker stays near its released score (70.0 and 72.4) |
+| Cross-encoders trained with reversed negatives beat that by a wide margin | Right, by 23.9 and 11.2 points. It nearly reaches Qwen2.5-7B on the reversal test (93.9 against 94.7) but not on the trial test (83.6 against 88.5) |
+
 ## Data
 
 **Reversal test.** [MedHallu](https://huggingface.co/datasets/UTAustin-AIHealth/MedHallu) (revision `5150604`)
@@ -112,6 +121,16 @@ each encoder.
 **Training on trial findings** uses the same settings. Each batch holds 12 increases and 12 decreases from 24 different
 papers, because findings from one paper can share a passage, and each unrelated negative comes from a paper outside the
 batch. Findings whose two versions become identical at the 128-token limit are dropped (1 of 1,247; 8 or 9 of 5,452).
+
+**MedCPT.** The search encoders are used as released: the article encoder reads the passage, the query encoder reads
+the conclusion, and the score is the dot product of their first-token vectors. The re-ranker reads a passage and a
+conclusion together. We fine-tune it on the main experiment's data, batches and seeds, with the same learning rate and
+epochs, choosing among 8 candidates per passage: the true conclusion, the extra negative and 6 conclusions from other
+studies. Its two tests run in 32-bit precision. A first run scored them in 16-bit precision, which produced ties, and is
+not used. Reversed negatives raise the re-ranker from 70.0 to 93.9 on the reversal test and from 72.4 to 83.6 on the
+trial test, but its gap between correct and wrong passages grows by only 3.7 and 2.2 points, against 23.9 and 19.0 for
+PubMedBERT in the main experiment. Most of its gain is therefore a preference for likely-sounding conclusions, not
+reading, and the report leaves it out.
 
 **Versions.** The code asks for the exact dataset and model versions we used. The question 3 notebooks that reuse the main
 experiment's test cases also check a fingerprint of them and stop if anything differs.

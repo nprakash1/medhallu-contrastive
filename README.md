@@ -51,7 +51,8 @@ other studies plus **one extra negative, the only thing we change**. Then we run
 Accuracy in percent, averaged over five training runs. Guessing scores 50 on the first two tests and 0.9 on retrieval.
 
 - **Ordinary training has a blind spot.** With unrelated negatives, the encoder becomes very good at finding
-  the right study and stays near chance at telling a finding from its reversal.
+  the right study and stays near chance at telling a finding from its reversal. A published medical search
+  model, MedCPT, has the same blind spot: it finds every passage's own conclusion but scores 49.7 and 50.8.
 - **Reversed negatives correct it** and cost 4 points of retrieval. Using them for one passage
   in four already gives most of the gain.
 - **The encoder learns to use the passage.** Given the wrong passage, its accuracy on the reversal test
@@ -127,6 +128,7 @@ question they answer.
 | Table 4, radiology | [q2_radiology](notebooks/q2_radiology.ipynb) | [q2_radiology.md](saved_results/q2_radiology.md) |
 | **Tables 5 and 6, Figure 1** | [**q3_main_experiment**](notebooks/q3_main_experiment.ipynb) | [q3_scores.csv](saved_results/q3_scores.csv), [q3_differences.csv](saved_results/q3_differences.csv) |
 | Table 5, Qwen | [q3_qwen](notebooks/q3_qwen.ipynb) | [q3_qwen.csv](saved_results/q3_qwen.csv), [q3_qwen_differences.csv](saved_results/q3_qwen_differences.csv) |
+| Table 5, MedCPT | [q3_medcpt](notebooks/q3_medcpt.ipynb) | [q3_medcpt.csv](saved_results/q3_medcpt.csv), [differences](saved_results/q3_medcpt_differences.csv) |
 | Table 7, four encoders | [q3_other_encoders](notebooks/q3_other_encoders.ipynb) | [q3_scores.csv](saved_results/q3_scores.csv), [q3_differences.csv](saved_results/q3_differences.csv) |
 | Tables 5 and 6, training on trial findings | [q3_trial_training](notebooks/q3_trial_training.ipynb) | [q3_trial_training_scores.csv](saved_results/q3_trial_training_scores.csv), [differences](saved_results/q3_trial_training_differences.csv) |
 | Section 4, long passages | [q3_longer_passages](notebooks/q3_longer_passages.ipynb) | [q3_longer_passages.csv](saved_results/q3_longer_passages.csv), [q3_passage_lengths.csv](saved_results/q3_passage_lengths.csv) |
@@ -143,7 +145,7 @@ The repository has the code for every experiment, from downloading the data to t
 fetch the public datasets and pretrained models themselves, in the exact versions we used.
 
 **Rerun an experiment:** open its notebook in Google Colab, choose a GPU and select *Run all*. No GitHub login is
-needed. The two image notebooks need an A100 or L4 GPU.
+needed. The two image notebooks and q3_medcpt need an A100 or L4 GPU.
 
 | Notebook | Training runs | Total training time |
 |---|---:|---:|
@@ -151,6 +153,7 @@ needed. The two image notebooks need an A100 or L4 GPU.
 | q3_other_encoders | 30 | 0.2 hours |
 | q3_longer_passages | 30 | 0.2 hours |
 | q3_trial_training | 40 | 0.6 hours |
+| q3_medcpt | 10 | 0.4 hours |
 | q3_qwen | none | – |
 | q3_label_check | none | – |
 | q1_medhallu | 9 | 0.3 hours |

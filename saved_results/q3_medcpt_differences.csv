@@ -1,0 +1,26 @@
+model,comparison,test,points,seed_low,seed_high,case_low,case_high
+MedCPT re-ranker,Reversed - Unrelated,Reversal test,23.880,22.132,25.628,14.756,33.247
+MedCPT re-ranker,Reversed - Unrelated,Trial test,11.187,9.213,13.161,8.007,14.391
+MedCPT re-ranker,Reversed - Unrelated,Retrieval,0.000,0.000,0.000,0.000,0.000
+MedCPT re-ranker,Reversed - Unrelated,"Reversal test, wrong passage",20.162,17.227,23.098,9.919,30.341
+MedCPT re-ranker,Reversed - Unrelated,"Trial test, wrong passage",9.020,6.366,11.674,5.508,12.503
+MedCPT re-ranker,Reversed - As released,Reversal test,22.143,20.975,23.310,12.792,31.851
+MedCPT re-ranker,Reversed - As released,Trial test,9.130,8.511,9.749,5.631,12.580
+MedCPT re-ranker,Reversed - As released,Retrieval,0.862,0.862,0.862,0.000,2.586
+MedCPT re-ranker,Reversed - As released,"Reversal test, wrong passage",9.870,7.310,12.430,0.243,19.724
+MedCPT re-ranker,Reversed - As released,"Trial test, wrong passage",4.531,2.384,6.678,1.106,8.088
+MedCPT re-ranker,Unrelated - As released,Reversal test,-1.737,-3.046,-0.428,-6.120,1.347
+MedCPT re-ranker,Unrelated - As released,Trial test,-2.057,-3.769,-0.346,-3.756,-0.397
+MedCPT re-ranker,Unrelated - As released,Retrieval,0.862,0.862,0.862,0.000,2.586
+MedCPT re-ranker,Unrelated - As released,"Reversal test, wrong passage",-10.292,-11.574,-9.011,-19.854,-1.266
+MedCPT re-ranker,Unrelated - As released,"Trial test, wrong passage",-4.489,-5.740,-3.238,-8.288,-0.572
+MedCPT search encoders,As released: correct - wrong passage,Reversal test,10.877,,,-3.734,25.651
+MedCPT search encoders,As released: correct - wrong passage,Trial test,-2.601,,,-7.733,2.534
+MedCPT re-ranker,As released: correct - wrong passage,Reversal test,9.578,,,-2.029,20.860
+MedCPT re-ranker,As released: correct - wrong passage,Trial test,13.188,,,8.228,18.372
+MedCPT re-ranker,Unrelated: correct - wrong passage,Reversal test,18.133,16.320,19.947,6.185,30.374
+MedCPT re-ranker,Unrelated: correct - wrong passage,Trial test,15.620,13.124,18.116,11.041,20.100
+MedCPT re-ranker,Reversed: correct - wrong passage,Reversal test,21.851,20.005,23.696,14.318,29.643
+MedCPT re-ranker,Reversed: correct - wrong passage,Trial test,17.787,15.933,19.642,14.184,21.361
+MedCPT re-ranker,Reversed - Unrelated: change in correct - wrong passage,Reversal test,3.718,1.264,6.171,-8.685,16.494
+MedCPT re-ranker,Reversed - Unrelated: change in correct - wrong passage,Trial test,2.167,-1.700,6.034,-2.097,6.402

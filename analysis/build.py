@@ -29,6 +29,7 @@ EXPORTS = {
     "qwen": "qwen_baseline_results.zip",
     "label_check": "judge_ac2afac601d0_232.zip",
     "trial_training": "trial_training_results.zip",
+    "medcpt": "cross_encoder_results.zip",
 }
 
 # Names in the notebooks -> names in the report.
@@ -230,6 +231,48 @@ def trial_training(zips, out):
     pd.DataFrame(rows).rename(columns={"mean": "points"}).to_csv(out / "q3_trial_training_differences.csv", index=False, float_format="%.3f")
 
 
+def medcpt(zips, out):
+    """MedCPT's search encoders as released, and its re-ranker trained like the main experiment (notebook q3_medcpt)."""
+    z = zips["medcpt"]
+    main = pd.read_csv(zips["main"].open("pubmed_base_0.csv"))[["id", "label_up", "split"]]
+    runs = {("MedCPT search encoders", "base"): ["medcpt_search_base_0.csv"], ("MedCPT re-ranker", "base"): ["medcpt_reranker_base_0.csv"]}
+    runs |= {("MedCPT re-ranker", n): [f"medcpt_reranker_{n}_{seed}.csv" for seed in SEEDS] for n in ["random", "factual"]}
+    values = {}
+    for (model, negative), files in runs.items():
+        loaded = []
+        for name in files:
+            d = pd.read_csv(z.open(name))
+            if not d[["id", "label_up", "split"]].astype(str).equals(main.astype(str)):
+                raise ValueError("MedCPT used other test cases than the main experiment")
+            run = {}
+            for split, part in d.groupby("split"):
+                run[split] = correct(part.margin)
+                run[split + "_shuffled"] = correct(part.shuffled_margin)
+            run["retrieval"] = (d.loc[d.split == "direction", "top1"].to_numpy() == np.arange(116)).astype(float)
+            loaded.append(run)
+        for test in TESTS:
+            values[model, negative, test] = np.stack([run[test] for run in loaded])
+    released = {"base": "As released"}
+    scores = pd.DataFrame([dict(model=m, training=released.get(n, NEGATIVES[n]), test=TESTS[k], **summarize(x, case_groups(main, k)))
+                           for (m, n, k), x in values.items()]).rename(columns={"mean": "accuracy"})
+    scores.to_csv(out / "q3_medcpt.csv", index=False, float_format="%.3f")
+    rows = []
+    m = "MedCPT re-ranker"
+    for a, b in [("factual", "random"), ("factual", "base"), ("random", "base")]:
+        rows += [dict(model=m, comparison=f"{NEGATIVES[a]} - {released.get(b, NEGATIVES[b])}", test=TESTS[k],
+                      **summarize(values[m, a, k] - values[m, b, k], case_groups(main, k), True)) for k in TESTS]
+    for (model, negative) in runs:
+        for k in ["direction", "transfer"]:
+            gap = values[model, negative, k] - values[model, negative, k + "_shuffled"]
+            rows.append(dict(model=model, comparison=f"{released.get(negative, NEGATIVES[negative])}: correct - wrong passage", test=TESTS[k],
+                             **summarize(gap, case_groups(main, k), True)))
+    for k in ["direction", "transfer"]:
+        change = (values[m, "factual", k] - values[m, "factual", k + "_shuffled"]) - (values[m, "random", k] - values[m, "random", k + "_shuffled"])
+        rows.append(dict(model=m, comparison="Reversed - Unrelated: change in correct - wrong passage", test=TESTS[k],
+                         **summarize(change, case_groups(main, k), True)))
+    pd.DataFrame(rows).rename(columns={"mean": "points"}).to_csv(out / "q3_medcpt_differences.csv", index=False, float_format="%.3f")
+
+
 def figure(scores, out):
     """Figure 1 of the report."""
     import matplotlib
@@ -331,6 +374,7 @@ def main():
     longer_passages(zips["longer_passages"], args.target)
     label_check(zips["label_check"], args.target)
     trial_training(zips, args.target)
+    medcpt(zips, args.target)
     hashes = [f"{hashlib.sha256((args.source / name).read_bytes()).hexdigest()}  {name}" for name in EXPORTS.values()]
     (args.target / "raw_files.sha256").write_text("\n".join(hashes) + "\n")
     print("Saved to", args.target)
