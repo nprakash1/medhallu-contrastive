@@ -28,6 +28,7 @@ EXPORTS = {
     "longer_passages": "direction_length_results.zip",
     "qwen": "qwen_baseline_results.zip",
     "label_check": "judge_ac2afac601d0_232.zip",
+    "trial_training": "trial_training_results.zip",
 }
 
 # Names in the notebooks -> names in the report.
@@ -158,6 +159,77 @@ def question_3(zips, out):
     figure(scores, out)
 
 
+TRIAL_SIZES = {"none": "None", "1247": "1,247 trial findings", "all": "5,452 trial findings"}
+TRIAL_TESTS = {"direction": "Reversal test", "transfer": "Trial test", "direction_retrieval": "Retrieval",
+               "transfer_retrieval": "Retrieval among trial passages", "direction_shuffled": "Reversal test, wrong passage",
+               "transfer_shuffled": "Trial test, wrong passage"}
+
+
+def trial_training(zips, out):
+    """Training on Evidence Inference trial findings (notebook q3_trial_training), on the main experiment's test cases."""
+    z = zips["trial_training"]
+    names = {Path(n).name: n for n in z.namelist()}
+    main = pd.read_csv(zips["main"].open("pubmed_base_0.csv"))[["id", "label_up", "split"]]
+    cases, values = None, {}
+    for encoder in ["PubMedBERT", "BioLinkBERT"]:
+        for size, negative in [("none", "base"), ("1247", "random"), ("1247", "factual"), ("all", "random"), ("all", "factual")]:
+            runs = []
+            for seed in [0] if negative == "base" else SEEDS:
+                d = pd.read_csv(z.open(names[f"{encoder}_{size}_{negative}_{seed}.csv"]))
+                keys = d[["id", "label_up", "split"]].reset_index(drop=True)
+                cases = keys if cases is None else cases
+                if not cases.equals(keys) or len(d) != 716:
+                    raise ValueError("Test cases differ across runs")
+                run = {}
+                for split, part in d.groupby("split"):
+                    run[split] = correct(part.margin)
+                    run[split + "_shuffled"] = correct(part.shuffled_margin)
+                    run[split + "_retrieval"] = (part.top1.to_numpy() == np.arange(len(part))).astype(float)
+                runs.append(run)
+            for test in TRIAL_TESTS:
+                values[encoder, size, negative, test] = np.stack([run[test] for run in runs])
+    for split in ["direction", "transfer"]:
+        if list(cases.id[cases.split == split].astype(str)) != list(main.id[main.split == split].astype(str)):
+            raise ValueError("Trial training used other test cases than the main experiment")
+
+    def groups(test):
+        if test.endswith("retrieval"):
+            return [np.arange((cases.split == test.split("_")[0]).sum())]
+        up = cases.loc[cases.split == test.split("_")[0], "label_up"].to_numpy()
+        return [np.where(up == label)[0] for label in [0, 1]]
+
+    scores = pd.DataFrame([dict(encoder=e, training=TRIAL_SIZES[z_], extra_negative=NEGATIVES[n], test=TRIAL_TESTS[k],
+                                **summarize(x, groups(k))) for (e, z_, n, k), x in values.items()]).rename(columns={"mean": "accuracy"})
+    scores.to_csv(out / "q3_trial_training_scores.csv", index=False, float_format="%.3f")
+
+    _, medhallu = load_scores(zips["main"], ["pubmed"], ["factual"])
+    _, linkbert = load_scores(zips["encoders"], ["BioLinkBERT"], ["factual"])
+    medhallu = {"PubMedBERT": medhallu, "BioLinkBERT": linkbert}
+    old_name = {"PubMedBERT": "pubmed", "BioLinkBERT": "BioLinkBERT"}
+    rows = []
+    for e in ["PubMedBERT", "BioLinkBERT"]:
+        pairs = [(f"Reversed - Unrelated ({TRIAL_SIZES[z_]})", (e, z_, "factual"), (e, z_, "random")) for z_ in ["1247", "all"]]
+        pairs += [("Reversed: 5,452 - 1,247 trial findings", (e, "all", "factual"), (e, "1247", "factual")),
+                  ("Reversed (5,452 trial findings) - Before fine-tuning", (e, "all", "factual"), (e, "none", "base"))]
+        for name, a, b in pairs:
+            rows += [dict(encoder=e, comparison=name, test=TRIAL_TESTS[k], **summarize(values[a + (k,)] - values[b + (k,)], groups(k), True))
+                     for k in TRIAL_TESTS]
+        for k in ["direction", "transfer"]:
+            for z_, n in [("1247", "random"), ("1247", "factual"), ("all", "random"), ("all", "factual")]:
+                rows.append(dict(encoder=e, comparison=f"{NEGATIVES[n]} ({TRIAL_SIZES[z_]}): correct - wrong passage", test=TRIAL_TESTS[k],
+                                 **summarize(values[e, z_, n, k] - values[e, z_, n, k + "_shuffled"], groups(k), True)))
+            rows.append(dict(encoder=e, comparison="Reversed: 5,452 trial findings - 1,247 MedHallu reversals", test=TRIAL_TESTS[k],
+                             **summarize(values[e, "all", "factual", k] - medhallu[e][old_name[e], "factual", k], groups(k), True)))
+            for model in ["Qwen2.5 1.5B", "Qwen2.5 7B"]:
+                d = pd.read_csv(zips["qwen"].open(f"{model.replace(' ', '_')}_{k}_real.csv"))
+                if list(d.id.astype(str)) != list(cases.id[cases.split == k].astype(str)):
+                    raise ValueError("Qwen answered other test cases")
+                answer = correct((d.true_at_a + d.true_at_b) / 2)[None]  # both answer orders
+                rows.append(dict(encoder=e, comparison=f"{model} - Reversed (5,452 trial findings)", test=TRIAL_TESTS[k],
+                                 **summarize(answer - values[e, "all", "factual", k].mean(0, keepdims=True), groups(k), True)))
+    pd.DataFrame(rows).rename(columns={"mean": "points"}).to_csv(out / "q3_trial_training_differences.csv", index=False, float_format="%.3f")
+
+
 def figure(scores, out):
     """Figure 1 of the report."""
     import matplotlib
@@ -258,6 +330,7 @@ def main():
     question_3(zips, args.target)
     longer_passages(zips["longer_passages"], args.target)
     label_check(zips["label_check"], args.target)
+    trial_training(zips, args.target)
     hashes = [f"{hashlib.sha256((args.source / name).read_bytes()).hexdigest()}  {name}" for name in EXPORTS.values()]
     (args.target / "raw_files.sha256").write_text("\n".join(hashes) + "\n")
     print("Saved to", args.target)

@@ -1,0 +1,77 @@
+encoder,comparison,test,points,seed_low,seed_high,case_low,case_high
+PubMedBERT,"Reversed - Unrelated (1,247 trial findings)",Reversal test,13.360,7.298,19.423,5.162,21.542
+PubMedBERT,"Reversed - Unrelated (1,247 trial findings)",Trial test,22.272,19.976,24.568,18.564,25.969
+PubMedBERT,"Reversed - Unrelated (1,247 trial findings)",Retrieval,-0.862,-2.173,0.449,-1.897,0.000
+PubMedBERT,"Reversed - Unrelated (1,247 trial findings)",Retrieval among trial passages,-5.467,-7.454,-3.480,-7.733,-3.300
+PubMedBERT,"Reversed - Unrelated (1,247 trial findings)","Reversal test, wrong passage",5.666,2.248,9.084,-3.247,14.091
+PubMedBERT,"Reversed - Unrelated (1,247 trial findings)","Trial test, wrong passage",5.626,2.915,8.337,1.802,9.453
+PubMedBERT,"Reversed - Unrelated (5,452 trial findings)",Reversal test,5.877,-0.592,12.346,-1.819,13.571
+PubMedBERT,"Reversed - Unrelated (5,452 trial findings)",Trial test,20.204,16.268,24.140,16.956,23.406
+PubMedBERT,"Reversed - Unrelated (5,452 trial findings)",Retrieval,-0.517,-1.953,0.919,-2.069,0.862
+PubMedBERT,"Reversed - Unrelated (5,452 trial findings)",Retrieval among trial passages,-5.800,-6.658,-4.942,-7.633,-4.033
+PubMedBERT,"Reversed - Unrelated (5,452 trial findings)","Reversal test, wrong passage",-2.646,-8.384,3.092,-12.858,7.322
+PubMedBERT,"Reversed - Unrelated (5,452 trial findings)","Trial test, wrong passage",6.596,5.243,7.950,2.566,10.538
+PubMedBERT,"Reversed: 5,452 - 1,247 trial findings",Reversal test,0.422,-5.040,5.885,-5.374,6.640
+PubMedBERT,"Reversed: 5,452 - 1,247 trial findings",Trial test,2.495,1.086,3.904,0.608,4.394
+PubMedBERT,"Reversed: 5,452 - 1,247 trial findings",Retrieval,3.793,2.836,4.750,1.207,7.069
+PubMedBERT,"Reversed: 5,452 - 1,247 trial findings",Retrieval among trial passages,10.133,8.146,12.120,7.933,12.400
+PubMedBERT,"Reversed: 5,452 - 1,247 trial findings","Reversal test, wrong passage",-0.276,-1.989,1.437,-7.711,6.997
+PubMedBERT,"Reversed: 5,452 - 1,247 trial findings","Trial test, wrong passage",-1.483,-3.399,0.434,-3.999,0.970
+PubMedBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Reversal test,3.458,0.999,5.917,-6.899,13.896
+PubMedBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Trial test,25.930,24.948,26.912,21.707,30.079
+PubMedBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Retrieval,45.690,44.619,46.760,36.724,54.655
+PubMedBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Retrieval among trial passages,64.867,63.720,66.013,61.100,68.667
+PubMedBERT,"Reversed (5,452 trial findings) - Before fine-tuning","Reversal test, wrong passage",-16.104,-17.579,-14.629,-28.263,-3.977
+PubMedBERT,"Reversed (5,452 trial findings) - Before fine-tuning","Trial test, wrong passage",0.364,-0.988,1.715,-4.541,5.316
+PubMedBERT,"Unrelated (1,247 trial findings): correct - wrong passage",Reversal test,15.633,9.747,21.519,2.207,28.101
+PubMedBERT,"Reversed (1,247 trial findings): correct - wrong passage",Reversal test,23.328,18.795,27.861,9.675,36.948
+PubMedBERT,"Unrelated (5,452 trial findings): correct - wrong passage",Reversal test,15.503,7.687,23.319,3.977,26.770
+PubMedBERT,"Reversed (5,452 trial findings): correct - wrong passage",Reversal test,24.026,21.817,26.235,11.899,35.974
+PubMedBERT,"Reversed: 5,452 trial findings - 1,247 MedHallu reversals",Reversal test,-2.857,-5.201,-0.514,-10.601,4.903
+PubMedBERT,"Qwen2.5 1.5B - Reversed (5,452 trial findings)",Reversal test,15.130,,,6.217,24.156
+PubMedBERT,"Qwen2.5 7B - Reversed (5,452 trial findings)",Reversal test,16.834,,,9.156,25.195
+PubMedBERT,"Unrelated (1,247 trial findings): correct - wrong passage",Trial test,10.558,8.928,12.188,5.937,15.275
+PubMedBERT,"Reversed (1,247 trial findings): correct - wrong passage",Trial test,27.204,26.078,28.330,23.029,31.435
+PubMedBERT,"Unrelated (5,452 trial findings): correct - wrong passage",Trial test,17.574,12.514,22.634,13.344,21.757
+PubMedBERT,"Reversed (5,452 trial findings): correct - wrong passage",Trial test,31.182,29.277,33.087,26.902,35.429
+PubMedBERT,"Reversed: 5,452 trial findings - 1,247 MedHallu reversals",Trial test,7.151,5.785,8.517,4.545,9.847
+PubMedBERT,"Qwen2.5 1.5B - Reversed (5,452 trial findings)",Trial test,-3.308,,,-5.935,-0.698
+PubMedBERT,"Qwen2.5 7B - Reversed (5,452 trial findings)",Trial test,2.098,,,-0.529,4.775
+BioLinkBERT,"Reversed - Unrelated (1,247 trial findings)",Reversal test,10.812,4.622,17.002,1.656,19.627
+BioLinkBERT,"Reversed - Unrelated (1,247 trial findings)",Trial test,19.064,16.257,21.871,15.341,22.736
+BioLinkBERT,"Reversed - Unrelated (1,247 trial findings)",Retrieval,-0.345,-1.968,1.279,-1.724,0.690
+BioLinkBERT,"Reversed - Unrelated (1,247 trial findings)",Retrieval among trial passages,-7.133,-7.841,-6.425,-9.300,-5.033
+BioLinkBERT,"Reversed - Unrelated (1,247 trial findings)","Reversal test, wrong passage",-4.123,-10.281,2.034,-14.269,5.925
+BioLinkBERT,"Reversed - Unrelated (1,247 trial findings)","Trial test, wrong passage",4.149,1.935,6.362,-0.039,8.389
+BioLinkBERT,"Reversed - Unrelated (5,452 trial findings)",Reversal test,18.101,12.707,23.494,8.880,27.435
+BioLinkBERT,"Reversed - Unrelated (5,452 trial findings)",Trial test,17.580,13.401,21.759,14.212,21.042
+BioLinkBERT,"Reversed - Unrelated (5,452 trial findings)",Retrieval,-0.862,-1.932,0.208,-2.414,0.172
+BioLinkBERT,"Reversed - Unrelated (5,452 trial findings)",Retrieval among trial passages,-7.100,-7.796,-6.404,-9.033,-5.233
+BioLinkBERT,"Reversed - Unrelated (5,452 trial findings)","Reversal test, wrong passage",2.484,-7.950,12.917,-6.250,11.266
+BioLinkBERT,"Reversed - Unrelated (5,452 trial findings)","Trial test, wrong passage",4.670,2.791,6.550,0.641,8.588
+BioLinkBERT,"Reversed: 5,452 - 1,247 trial findings",Reversal test,5.763,0.966,10.560,0.016,11.380
+BioLinkBERT,"Reversed: 5,452 - 1,247 trial findings",Trial test,1.796,1.248,2.343,0.064,3.569
+BioLinkBERT,"Reversed: 5,452 - 1,247 trial findings",Retrieval,3.621,2.225,5.016,1.207,6.552
+BioLinkBERT,"Reversed: 5,452 - 1,247 trial findings",Retrieval among trial passages,3.933,2.956,4.911,2.267,5.633
+BioLinkBERT,"Reversed: 5,452 - 1,247 trial findings","Reversal test, wrong passage",1.883,-7.909,11.675,-3.571,7.452
+BioLinkBERT,"Reversed: 5,452 - 1,247 trial findings","Trial test, wrong passage",-0.709,-1.789,0.372,-2.629,1.230
+BioLinkBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Reversal test,10.698,6.627,14.769,1.997,19.529
+BioLinkBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Trial test,19.055,18.603,19.507,15.060,23.065
+BioLinkBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Retrieval,20.690,19.933,21.447,13.272,28.793
+BioLinkBERT,"Reversed (5,452 trial findings) - Before fine-tuning",Retrieval among trial passages,50.300,49.902,50.698,46.167,54.500
+BioLinkBERT,"Reversed (5,452 trial findings) - Before fine-tuning","Reversal test, wrong passage",1.964,-4.203,8.132,-10.634,15.000
+BioLinkBERT,"Reversed (5,452 trial findings) - Before fine-tuning","Trial test, wrong passage",-1.973,-3.402,-0.545,-6.760,2.826
+BioLinkBERT,"Unrelated (1,247 trial findings): correct - wrong passage",Reversal test,3.961,-1.227,9.149,-7.760,15.390
+BioLinkBERT,"Reversed (1,247 trial findings): correct - wrong passage",Reversal test,18.896,10.315,27.477,8.863,29.107
+BioLinkBERT,"Unrelated (5,452 trial findings): correct - wrong passage",Reversal test,7.159,-0.947,15.266,-6.136,20.000
+BioLinkBERT,"Reversed (5,452 trial findings): correct - wrong passage",Reversal test,22.776,14.679,30.873,12.743,32.598
+BioLinkBERT,"Reversed: 5,452 trial findings - 1,247 MedHallu reversals",Reversal test,-5.195,-10.410,0.021,-12.127,1.494
+BioLinkBERT,"Qwen2.5 1.5B - Reversed (5,452 trial findings)",Reversal test,9.838,,,2.468,17.484
+BioLinkBERT,"Qwen2.5 7B - Reversed (5,452 trial findings)",Reversal test,11.542,,,3.523,19.367
+BioLinkBERT,"Unrelated (1,247 trial findings): correct - wrong passage",Trial test,16.615,13.631,19.599,11.813,21.508
+BioLinkBERT,"Reversed (1,247 trial findings): correct - wrong passage",Trial test,31.530,29.950,33.110,26.965,35.954
+BioLinkBERT,"Unrelated (5,452 trial findings): correct - wrong passage",Trial test,21.125,16.192,26.058,16.620,25.669
+BioLinkBERT,"Reversed (5,452 trial findings): correct - wrong passage",Trial test,34.034,32.472,35.597,29.640,38.399
+BioLinkBERT,"Reversed: 5,452 trial findings - 1,247 MedHallu reversals",Trial test,6.505,5.178,7.832,3.973,9.028
+BioLinkBERT,"Qwen2.5 1.5B - Reversed (5,452 trial findings)",Trial test,-4.037,,,-6.937,-1.248
+BioLinkBERT,"Qwen2.5 7B - Reversed (5,452 trial findings)",Trial test,1.369,,,-1.314,4.115

@@ -24,7 +24,7 @@ def test_increases_and_decreases_count_equally():
 
 def test_notebooks_are_clean():
     paths = sorted((ROOT / "notebooks").glob("*.ipynb"))
-    assert len(paths) == 9
+    assert len(paths) == 10
     for path in paths:
         for cell in json.loads(path.read_text())["cells"]:
             if cell["cell_type"] == "code":
@@ -51,6 +51,14 @@ def test_readme_numbers():
     qwen = pd.read_csv(SAVED / "q3_qwen.csv").set_index(["model", "passage", "test"]).accuracy["Qwen2.5 7B"]
     for passage, text in [("correct", "Qwen2.5-7B scores {:.1f} and\n{:.1f}"), ("none", "Qwen2.5-7B still scores {:.1f} and {:.1f}")]:
         assert text.format(*qwen[passage][["Reversal test", "Trial test"]]) in README
+
+
+def test_readme_trial_training_numbers():
+    scores = pd.read_csv(SAVED / "q3_trial_training_scores.csv").set_index(["encoder", "training", "extra_negative", "test"]).accuracy
+    for encoder in ["PubMedBERT", "BioLinkBERT"]:
+        for negative in ["Unrelated", "Reversed"]:
+            saved = [scores[encoder, "5,452 trial findings", negative, test] for test in ["Trial test", "Trial test, wrong passage", "Reversal test"]]
+            assert table_row(f"{encoder} | {negative}") == pytest.approx(saved, abs=.0501), (encoder, negative)
 
 
 def test_links_point_to_files():

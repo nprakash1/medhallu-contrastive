@@ -8,7 +8,8 @@ into vectors so that matching texts can be found. We ask whether encoders notice
 and how to train them to.
 
 **Our answer:** ordinary training does not teach this. Changing one training example per passage does,
-in three of the four encoders we tested.
+in three of the four encoders we tested. Trained on findings labeled by doctors, an encoder comes within about
+2 points of an off-the-shelf language model 70 times larger on those findings.
 
 ## The idea
 
@@ -69,9 +70,25 @@ Accuracy in percent, averaged over five training runs. Guessing scores 50 on the
 
 We expected RoBERTa not to improve, and we were wrong. We do not know why BERT-base is the exception.
 
-**A large language model is still more accurate.** Without training on this task, Qwen2.5-7B scores 94.7 and
-88.5. It is about 70 times larger and reads the passage and both conclusions together. An encoder reads
-each text alone, so its vectors can be stored and searched. Our result is about how to train an encoder.
+**Training on findings labeled by doctors.** The reversal training set was made automatically, so we also trained
+on 5,452 findings from Evidence Inference papers that are not in the trial test.
+
+| Encoder | Extra negative | Trial test | Trial test, wrong passage | Reversal test |
+|---|---|---:|---:|---:|
+| PubMedBERT | Unrelated | 66.2 | 48.6 | 72.0 |
+| PubMedBERT | Reversed | 86.4 | 55.2 | 77.9 |
+| BioLinkBERT | Unrelated | 69.5 | 48.4 | 65.1 |
+| BioLinkBERT | Reversed | 87.1 | 53.0 | 83.2 |
+| Qwen2.5-7B, no training | – | 88.5 | 65.5 | 94.7 |
+
+Reversed negatives again win on the trial test, by 20.2 and 17.6 points. Training and test now come from the same
+source, so this shows how far an encoder can go, while the 79.2 above shows how well the skill transfers. On the
+reversal test, this training does no better than the reversal training set.
+
+**How close is a large language model?** Without training on this task, Qwen2.5-7B scores 94.7 and
+88.5. It is about 70 times larger and reads the passage and both conclusions together. Encoders trained on trial
+findings come within about 2 points of it on the trial test and rely more on the passage: with a wrong one they fall
+to 53 to 55, while Qwen2.5-7B stays at 65.5. An encoder reads each text alone, so its vectors can be stored and searched.
 
 ## When do close negatives help?
 
@@ -95,6 +112,7 @@ usually matters less.** RoBERTa is an exception, because it learned only with th
   test is the stronger evidence.
 - The tests can be partly solved without reading. With no passage, Qwen2.5-7B still scores 82.3 and 74.3.
 - Four encoders are too few to say which kind of pretraining helps most.
+- Training on trial findings uses the same kind of data as the trial test, so its 86 to 87 is not a transfer result.
 
 ## What is in this repository
 
@@ -110,6 +128,7 @@ question they answer.
 | **Tables 5 and 6, Figure 1** | [**q3_main_experiment**](notebooks/q3_main_experiment.ipynb) | [q3_scores.csv](saved_results/q3_scores.csv), [q3_differences.csv](saved_results/q3_differences.csv) |
 | Table 5, Qwen | [q3_qwen](notebooks/q3_qwen.ipynb) | [q3_qwen.csv](saved_results/q3_qwen.csv), [q3_qwen_differences.csv](saved_results/q3_qwen_differences.csv) |
 | Table 7, four encoders | [q3_other_encoders](notebooks/q3_other_encoders.ipynb) | [q3_scores.csv](saved_results/q3_scores.csv), [q3_differences.csv](saved_results/q3_differences.csv) |
+| Tables 5 and 6, training on trial findings | [q3_trial_training](notebooks/q3_trial_training.ipynb) | [q3_trial_training_scores.csv](saved_results/q3_trial_training_scores.csv), [differences](saved_results/q3_trial_training_differences.csv) |
 | Section 4, long passages | [q3_longer_passages](notebooks/q3_longer_passages.ipynb) | [q3_longer_passages.csv](saved_results/q3_longer_passages.csv), [q3_passage_lengths.csv](saved_results/q3_passage_lengths.csv) |
 | Section 6, label check | [q3_label_check](notebooks/q3_label_check.ipynb) (paid API) | [q3_label_check.csv](saved_results/q3_label_check.csv), [scores](saved_results/q3_label_check_scores.csv) |
 | Section 6, other checks | [word_counts.py](analysis/word_counts.py) | [q3_word_counts.csv](saved_results/q3_word_counts.csv), [q3_cases.csv](saved_results/q3_cases.csv) |
@@ -131,6 +150,7 @@ needed. The two image notebooks need an A100 or L4 GPU.
 | **q3_main_experiment** | 70 | 0.5 hours |
 | q3_other_encoders | 30 | 0.2 hours |
 | q3_longer_passages | 30 | 0.2 hours |
+| q3_trial_training | 40 | 0.6 hours |
 | q3_qwen | none | – |
 | q3_label_check | none | – |
 | q1_medhallu | 9 | 0.3 hours |

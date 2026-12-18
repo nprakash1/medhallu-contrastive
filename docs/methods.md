@@ -14,6 +14,7 @@ The notebooks and the question 1 and 2 tables use short names.
 | `matched`, `mismatched` | Ranking loss on the two versions of one case, or on two unrelated cases (control) |
 | `normal` | CLIP's usual contrastive loss |
 | `direction`, `transfer` | Reversal test, trial test |
+| `1247`, `all` | Training on 1,247 or all 5,452 trial findings (`q3_trial_training`) |
 | `shuffled` | The model gets the wrong passage |
 | λ | Weight of the added loss. λ = 0 means no added loss |
 
@@ -57,6 +58,15 @@ on the same day, when a faster GPU became available and before any matched run h
 | BioLinkBERT gains about as much as PubMedBERT | Right |
 | RoBERTa gains little, like BERT-base | Wrong. It gained about as much as the medical encoders |
 
+**Training on trial findings** (2026-12-17, written in the notebook before any run)
+
+| Prediction | Outcome |
+|---|---|
+| With unrelated negatives, the trial test stays below 62% at both training sizes | Mostly wrong. Only PubMedBERT with 1,247 findings stayed below (61.6); the others reached 66.2 to 69.5. BioLinkBERT already scores 68.0 before fine-tuning |
+| Reversed negatives beat unrelated ones on the trial test by at least 15 points at both sizes | Right, by 17.6 to 22.3 points |
+| With reversed negatives, all 5,452 findings beat 1,247 | Right, but only by 2.5 (PubMedBERT) and 1.8 points (BioLinkBERT) |
+| The reversal test improves less than with MedHallu training | Right: 77.9 against 80.7 (PubMedBERT) and 83.2 against 88.4 (BioLinkBERT) |
+
 ## Data
 
 **Reversal test.** [MedHallu](https://huggingface.co/datasets/UTAustin-AIHealth/MedHallu) (revision `5150604`)
@@ -68,7 +78,10 @@ bag-of-words classifier that sees only the conclusion scores 59.1%.
 
 **Trial test.** [Evidence Inference](https://github.com/jayded/evidence-inference) gives text quoted from trial
 papers and labels by medical doctors. We drop neutral and conflicting labels, keep one finding per paper (600, of which 334 are
-increases) and write "Compared with A, B significantly increased / decreased C". It is used for testing only.
+increases) and write "Compared with A, B significantly increased / decreased C". These 600 findings are used only for
+testing. The notebook `q3_trial_training` also trains on every directional finding from the other 2,103 papers (5,452
+findings), or on a random 1,247 of them. A bag-of-words classifier trained on these findings and shown only the two
+conclusions scores 61.2% on the trial test.
 
 **Detectors.** MedHallu has 8,099 training, 900 development and 1,000 test questions, split by question.
 [VitaminC](https://huggingface.co/datasets/tals/vitaminc) has 70,388 training, 2,000 development and 9,838 test
@@ -95,6 +108,10 @@ radiologist checked the pairs, and BiomedCLIP has probably seen some of the imag
 Seeds are 13, 42, 87, 101 and 202. Settings marked as chosen were picked on development data. Question 3 uses a
 temperature of 0.05 and the final training step, with nothing chosen on its tests. Its settings were not tuned for
 each encoder.
+
+**Training on trial findings** uses the same settings. Each batch holds 12 increases and 12 decreases from 24 different
+papers, because findings from one paper can share a passage, and each unrelated negative comes from a paper outside the
+batch. Findings whose two versions become identical at the 128-token limit are dropped (1 of 1,247; 8 or 9 of 5,452).
 
 **Versions.** The code asks for the exact dataset and model versions we used. The question 3 notebooks that reuse the main
 experiment's test cases also check a fingerprint of them and stop if anything differs.
